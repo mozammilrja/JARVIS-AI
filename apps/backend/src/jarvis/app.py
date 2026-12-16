@@ -21,6 +21,7 @@ from jarvis.ai.models import ModelService
 from jarvis.ai.providers.base import LLMProvider
 from jarvis.ai.providers.ollama import OllamaProvider
 from jarvis.ai.tools.builtin.core import register_core_tools
+from jarvis.ai.tools.builtin.developer import register_developer_tools
 from jarvis.ai.tools.builtin.memory import register_memory_tools
 from jarvis.ai.tools.builtin.productivity import register_productivity_tools
 from jarvis.ai.tools.context import ToolContext
@@ -29,6 +30,8 @@ from jarvis.ai.tools.registry import ToolRegistry
 from jarvis.config import Settings
 from jarvis.db.database import Database
 from jarvis.desktop.platform import PlatformAdapter, detect_platform
+from jarvis.developer.mcp import MCPManager
+from jarvis.developer.service import DeveloperService
 from jarvis.errors import JarvisError
 from jarvis.events.bus import EventBus
 from jarvis.intel.service import IntelService
@@ -71,6 +74,8 @@ class Services:
     extractor: MemoryExtractor
     productivity: ProductivityService
     intel: IntelService
+    developer: DeveloperService
+    mcp: MCPManager
     started_at: str
     ready: bool = False
 
@@ -92,6 +97,7 @@ def build_services(
     register_core_tools(registry)
     register_memory_tools(registry)
     register_productivity_tools(registry)
+    register_developer_tools(registry)
     provider = provider or OllamaProvider(settings.ollama_url)
 
     holder: dict[str, Services] = {}
@@ -124,6 +130,8 @@ def build_services(
     chat.post_turn_hooks.append(auto_extract)
     productivity = ProductivityService(db, bus, platform, knowledge, monitor)
     intel = IntelService(db, bus, provider, models, knowledge, platform)
+    developer = DeveloperService(db, bus, path_guard)
+    mcp = MCPManager(db, bus, registry)
     svc = Services(
         settings=settings,
         db=db,
@@ -145,6 +153,8 @@ def build_services(
         extractor=extractor,
         productivity=productivity,
         intel=intel,
+        developer=developer,
+        mcp=mcp,
         started_at=now_iso(),
     )
     holder["svc"] = svc
@@ -188,6 +198,7 @@ def create_app(
         if start_background:
             await svc.monitor.start()
             await svc.productivity.start()
+            await svc.mcp.restore()
         await svc.audit.record(
             correlation_id=new_id(),
             actor="system",
@@ -204,6 +215,7 @@ def create_app(
             await svc.estop.cancel_inflight()
             await svc.monitor.stop()
             await svc.productivity.stop()
+            await svc.mcp.shutdown()
             if isinstance(svc.provider, OllamaProvider):
                 await svc.provider.aclose()
             svc.db.close()
@@ -246,9 +258,21 @@ def create_app(
             },
         )
 
-    from jarvis.api.routes import ai, chat, desktop, intel, memory, productivity, security, system, tools, ws
+    from jarvis.api.routes import (
+        ai,
+        chat,
+        desktop,
+        developer,
+        intel,
+        memory,
+        productivity,
+        security,
+        system,
+        tools,
+        ws,
+    )
 
-    for module in (system, chat, ai, desktop, security, tools, memory, productivity, intel):
+    for module in (system, chat, ai, desktop, security, tools, memory, productivity, intel, developer):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(ws.router)
 

@@ -66,6 +66,7 @@ ENV_PASSTHROUGH = (
     "DISPLAY",
 )
 
+ChildProcess = asyncio.subprocess.Process
 MAX_ARGS = 64
 MAX_ARG_LEN = 8192
 DEFAULT_OUTPUT_CAP = 1024 * 1024
@@ -80,7 +81,9 @@ class ExecResult:
     duration_ms: int
 
 
-def validate_argv(argv: list[str], allowed: frozenset[str] = ALLOWED_EXECUTABLES) -> str:
+def validate_argv(
+    argv: list[str], allowed: frozenset[str] = ALLOWED_EXECUTABLES, search_path: str | None = None
+) -> str:
     """Returns the resolved executable path or raises."""
     if not argv:
         raise PolicyDenied("Empty command.")
@@ -92,7 +95,7 @@ def validate_argv(argv: list[str], allowed: frozenset[str] = ALLOWED_EXECUTABLES
     exe = argv[0]
     if "/" in exe or exe not in allowed:
         raise PolicyDenied(f"Executable {exe!r} is not on the allowlist.", details={"executable": exe})
-    resolved = shutil.which(exe)
+    resolved = shutil.which(exe, path=search_path)
     if resolved is None:
         raise CapabilityUnsupported(f"Executable {exe!r} is not available.")
     return resolved
@@ -130,7 +133,7 @@ async def run(
     output_cap: int = DEFAULT_OUTPUT_CAP,
     allowed: frozenset[str] = ALLOWED_EXECUTABLES,
 ) -> ExecResult:
-    resolved = validate_argv(argv, allowed)
+    resolved = validate_argv(argv, allowed, (env or {}).get("PATH"))
     started = time.monotonic()
     proc = await asyncio.create_subprocess_exec(
         resolved,
@@ -169,3 +172,36 @@ async def run(
         truncated=t1 or t2,
         duration_ms=int((time.monotonic() - started) * 1000),
     )
+
+
+async def spawn_approved(argv: list[str], *, env: Mapping[str, str] | None = None) -> ChildProcess:
+    """Start a long-lived child (MCP server, plugin) whose exact argv the user approved
+    (POL-13). Still no shell, scrubbed env, own process group, bounded argv."""
+    if not argv or len(argv) > MAX_ARGS or any("\x00" in a or len(a) > MAX_ARG_LEN for a in argv):
+        raise PolicyDenied("Invalid command.")
+    exe = argv[0] if "/" in argv[0] else shutil.which(argv[0], path=(env or {}).get("PATH"))
+    if not exe or not await asyncio.to_thread(os.path.isfile, exe):
+        raise CapabilityUnsupported(f"Executable {argv[0]!r} is not available.")
+    return await asyncio.create_subprocess_exec(
+        exe,
+        *argv[1:],
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env=scrubbed_env(env),
+        start_new_session=True,
+        limit=4 * 1024 * 1024,
+    )
+
+
+async def terminate(proc: ChildProcess, grace_s: float = 3.0) -> None:
+    if proc.returncode is not None:
+        return
+    with contextlib.suppress(ProcessLookupError):
+        os.killpg(proc.pid, signal.SIGTERM)
+    try:
+        await asyncio.wait_for(proc.wait(), grace_s)
+    except TimeoutError:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        await proc.wait()

@@ -21,6 +21,7 @@ SETTINGS_WRITABLE = {
     "hardware.vram_mb": int,
     "memory.auto_extract": bool,
     "memory.embedding_model": str,
+    "intel.stack_keywords": list,
 }
 
 
@@ -68,6 +69,10 @@ async def patch_settings(body: SettingsPatch, request: Request) -> dict[str, Any
             raise ValidationFailed(f"Setting {key!r} is not writable here.", details={"key": key})
         if value is not None and not isinstance(value, typ):
             raise ValidationFailed(f"Setting {key!r} must be {typ.__name__}.", details={"key": key})
+        if isinstance(value, list) and not (
+            len(value) <= 50 and all(isinstance(v, str) and 0 < len(v) <= 40 for v in value)
+        ):
+            raise ValidationFailed(f"Setting {key!r} must be up to 50 short strings.", details={"key": key})
         await svc.models.set_setting(key, value, category=key.split(".")[0])
     return await get_settings(request)
 

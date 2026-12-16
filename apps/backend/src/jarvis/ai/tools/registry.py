@@ -143,6 +143,12 @@ class ToolRegistry:
         self._tools[spec.name] = spec
         return spec
 
+    def unregister(self, name: str) -> None:
+        """Only dynamic (MCP/plugin) tools may be removed at runtime."""
+        if not name.startswith(("mcp.", "plugin.")):
+            raise RegistryError(f"built-in tool {name!r} cannot be unregistered")
+        self._tools.pop(name, None)
+
     def get(self, name: str) -> ToolSpec | None:
         return self._tools.get(name)
 
