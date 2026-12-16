@@ -17,7 +17,7 @@ The core assistant runs locally end to end with its safety controls enforced and
 | # | Blocker | Why it blocks | Owner action |
 | :--- | :--- | :--- | :--- |
 | 1 | `GATE-P00` sign-off outstanding | Roadmap requires owner sign-off on the POC gates | Review the Phase 0 reports and sign |
-| 2 | Idle RAM 400–415 MB vs `< 300 MB` target | Measured target miss (§5) | Accept a revised budget, or fund optimisation (lazy voice runtime, WebKit tuning) |
+| 2 | Idle RAM 400–415 MB vs `< 300 MB` target | Measured target miss (§5) | Accept a revised budget, or fund optimisation of the WebKit web process and shell (the voice runtime is not resident at idle, so lazy-loading it saves nothing) |
 | 3 | No reference-hardware or clean-install matrix | `P10-T006`, `P10-T011` need Tier 1/2 machines on Wayland and X11 | Provide machines |
 | 4 | Release signing keys not provisioned | `P10-T009`/`P10-T010` updates and artifacts cannot be signed | Create and store the release key |
 | 5 | Voice accuracy unmeasured on real speech | Only synthetic Piper fixtures. Wake FAR/FRR and WER are pending (`P03-T013`) | Approve a recorded-speech corpus |
@@ -69,7 +69,7 @@ Packaged layout on the development machine (Ubuntu 26.04, 12 threads; **not** re
 | Idle RAM (PSS, process tree) | `< 300 MB` | 400–415 MB | **Not met** |
 | Idle CPU | `< 2 %` | 0.6–6.6 % of one core (0.05–0.55 % of machine) | Met as machine share |
 
-Idle RAM breakdown (run 3): WebKit web process 171 MB, backend sidecar 101 MB, shell 98 MB, WebKit network 22 MB. The sidecar grew from 73 MB (unfrozen dev run) mainly because of the bundled voice runtime.
+Idle RAM breakdown (run 3): WebKit web process 171 MB, backend sidecar 101 MB, shell 98 MB, WebKit network 22 MB. Re-measured on 2026-12-16: the frozen sidecar idles at 95 MB PSS with no voice library mapped (no onnxruntime, ctranslate2, av or piper). 64 MB is Python heap and anonymous memory (FastAPI, pydantic, app state) and the largest shared library is libpython at 6.5 MB. The voice runtime adds about 280 MB to the 538 MB bundle on disk, not to idle RAM. Import trimming in the sidecar could save roughly 10–20 MB at most, so the target cannot be met without reducing the WebKit web process (about 175 MB) and the shell (about 98 MB).
 
 Other recorded measurements:
 

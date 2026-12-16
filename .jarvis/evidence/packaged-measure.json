@@ -49,5 +49,20 @@
   "host_frozen_sidecar_max": "GLIBC_2.43 (will not run on 24.04)",
   "ubuntu_24_04_container_build_max": "GLIBC_2.39 (compatible)",
   "release_shell_max": "GLIBC_2.39"
+ },
+ "sidecar_idle_breakdown_2026_12_16": {
+  "pss_mb": 95.3,
+  "pss_anon_mb": 68.3,
+  "pss_file_mb": 27.0,
+  "voice_libs_mapped": false,
+  "top_libs_mb": {
+   "libpython3.14": 6.5,
+   "libcrypto": 4.6,
+   "cryptography _rust": 4.6,
+   "pydantic_core": 3.2,
+   "numpy multiarray": 2.5
+  },
+  "bundle_on_disk_mb": 538,
+  "method": "frozen sidecar, private XDG dirs, /proc/<pid>/smaps after 12 s idle"
  }
 }

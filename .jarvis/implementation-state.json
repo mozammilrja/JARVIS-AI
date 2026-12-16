@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "updated": "2026-12-16",
- "last_commit": "23fa7e1",
+ "last_commit": "b14891c",
  "active_phase": 10,
  "gate_p00": "pending: Rust keyring round trip passed, synthetic voice evidence only, interactive orb and hardware matrix pending",
  "phases": {
@@ -27,7 +27,7 @@
  ],
  "next_tasks": [
   "Owner Go/No-Go on docs/16-validation/PRODUCTION-READINESS-REPORT.md",
-  "Reduce idle RAM (lazy-load voice runtime in sidecar, WebKit tuning)",
+  "Reduce idle RAM: WebKit web process and shell dominate; sidecar is 95 MB with no voice runtime resident (re-measured 2026-12-16)",
   "Run full TC-SEC plan and threat-model review",
   "Record real-speech corpus for wake FAR/FRR and WER",
   "Build release artifacts only via the ubuntu:24.04 container"
