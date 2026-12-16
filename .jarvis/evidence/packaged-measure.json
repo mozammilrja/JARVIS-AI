@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-16",
+ "commit": "23fa7e1",
+ "host": {
+  "os": "Ubuntu 26.04.1 LTS (development machine, not reference hardware)",
+  "cpu_threads": 12,
+  "glibc": "2.43"
+ },
+ "artifact": {
+  "shell": "apps/desktop/src-tauri/target/release/jarvis-desktop (4.4 MB)",
+  "sidecar": "PyInstaller onedir, 537 MB incl. voice runtime; --check: 7 migrations, sqlite_vec true",
+  "layout": "bin/jarvis-desktop + lib/jarvis-ai/sidecar/jarvis-backend (deb layout)"
+ },
+ "method": "3 cold launches with private XDG dirs; ready = shell log backend_ready; idle sampled after 20 s settle; PSS from /proc/*/smaps_rollup over the process tree; CPU over 10 s",
+ "runs": [
+  {
+   "launch_to_ready_ms": 1536,
+   "shell_timer_ms": 968,
+   "idle_pss_mb": 403.6,
+   "idle_cpu_pct_one_core": 3.96
+  },
+  {
+   "launch_to_ready_ms": 1285,
+   "shell_timer_ms": 1020,
+   "idle_pss_mb": 414.6,
+   "idle_cpu_pct_one_core": 6.56
+  },
+  {
+   "launch_to_ready_ms": 1323,
+   "shell_timer_ms": 1052,
+   "idle_pss_mb": 399.8,
+   "idle_cpu_pct_one_core": 0.59
+  }
+ ],
+ "pss_breakdown_mb_run2": {
+  "WebKitWebProcess": 170.9,
+  "jarvis-backend": 100.5,
+  "jarvis-desktop": 97.8,
+  "WebKitNetworkProcess": 22.1,
+  "glycin-svg": 8.3,
+  "bwrap": 0.3
+ },
+ "targets": {
+  "cold_start_lt_3s": "met on this machine",
+  "idle_ram_lt_300mb": "NOT met (400-415 MB)",
+  "idle_cpu_lt_2pct": "met as share of machine (0.05-0.55 %); 0.6-6.6 % of one core"
+ },
+ "glibc_compatibility": {
+  "host_frozen_sidecar_max": "GLIBC_2.43 (will not run on 24.04)",
+  "ubuntu_24_04_container_build_max": "GLIBC_2.39 (compatible)",
+  "release_shell_max": "GLIBC_2.39"
+ }
+}

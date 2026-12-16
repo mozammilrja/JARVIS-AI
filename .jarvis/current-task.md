@@ -1,8 +1,17 @@
 # Current checkpoint
-Resumed from c1c77d5. Pre-migration snapshots and SafeExecutor landed in 4daad50.
-Memory, developer tools, productivity and the automation engine are present.
-Current work covers shell and voice, automation UI, vision and release validation.
-Keep gate status separate from local implementation. No release authorized.
-Rust Secret Service round trip passed. Synthetic speech evidence is in .jarvis/poc/poc04.json.
-Image upload privacy, retention and deletion passed 4 API tests. Live window capture fails closed.
-Phase 10 desktop integration and security regression checks are running.
+
+Phases 1–10 are implemented to the extent that no owner action is needed. Recorded in
+`docs/16-validation/PRODUCTION-READINESS-REPORT.md` (recommendation: No-Go for production,
+Go for a supervised developer preview).
+
+Verified on this checkpoint:
+- Backend: 141 tests pass on Python 3.14 and 3.12.
+- Frontend: 55 vitest tests pass.
+- Rust: 6 tests pass.
+- Desktop E2E: passes, with 0 axe violations.
+- Docs and implementation validators: 0 errors.
+- CI: green.
+
+Remaining work needs owner input. See `blockers` in implementation-state.json.
+
+No release is authorized. No persistent services are installed.

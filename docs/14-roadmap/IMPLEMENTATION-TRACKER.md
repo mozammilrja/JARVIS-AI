@@ -174,19 +174,19 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P03-T001` | PipeWire audio I/O service: device enumeration, selection, hot-switch, disconnect handling | `voice` | `VOICE-011` | `NOT_STARTED` | — |
-| `P03-T002` | FFmpeg resampling/normalisation and PipeWire-compatible noise suppression stage | `voice` | `VOICE-010` | `NOT_STARTED` | — |
-| `P03-T003` | Wake word: default `"Hey JARVIS"` `openWakeWord` model, custom models, sensitivity thresholds | `voice` | `VOICE-001`, `VOICE-002`, `PERF-006` | `NOT_STARTED` | — |
-| `P03-T004` | Continuous-listening opt-in toggle and persistent mic-state indicators (orb, tray, window) | `voice` | `VOICE-003`, `VOICE-015`, `SEC-013` | `NOT_STARTED` | — |
-| `P03-T005` | Push-to-Talk activation (UI button + in-app shortcut; system-wide binding hook for Phase 4) | `voice` | `VOICE-004` | `NOT_STARTED` | — |
-| `P03-T006` | `Silero VAD` speech-boundary segmentation | `voice` | `VOICE-009` | `NOT_STARTED` | — |
-| `P03-T007` | `Faster Whisper` chunked/streaming transcription with partial transcripts over WS | `voice` | `VOICE-005` | `NOT_STARTED` | — |
-| `P03-T008` | TTS engine: `Piper`/`Kokoro` synthesis, voice profiles, `0.75x`–`2.0x` speed without pitch shift | `voice` | `VOICE-006`, `VOICE-012`, `VOICE-013` | `NOT_STARTED` | — |
-| `P03-T009` | Barge-in: VAD-triggered TTS halt and LLM stream cancellation | `voice` | `VOICE-008` | `NOT_STARTED` | — |
-| `P03-T010` | Hands-free follow-up window after response completion | `voice` | `VOICE-007` | `NOT_STARTED` | — |
-| `P03-T011` | Language detection and EN/HI/Hinglish STT/TTS routing | `voice` | `VOICE-014` | `NOT_STARTED` | — |
-| `P03-T012` | Voice Orb `SCR-087` (waveform, state ring) and voice screens `SCR-019`–`SCR-024` | `frontend` | `UI-002` | `NOT_STARTED` | — |
-| `P03-T013` | Voice test suite: WAV fixtures, wake-word FAR/FRR, VAD segmentation, WER on EN/HI/Hinglish | `testing` | `TEST-006` | `NOT_STARTED` | — |
+| `P03-T001` | PipeWire audio I/O service: device enumeration, selection, hot-switch, disconnect handling | `voice` | `VOICE-011` | `IMPLEMENTED` | PipeWire capture/playback via `pw-record`/`pw-play` with hot-switch (`apps/backend/tests/voice/test_pipeline.py`); no device enumeration UI yet |
+| `P03-T002` | FFmpeg resampling/normalisation and PipeWire-compatible noise suppression stage | `voice` | `VOICE-010` | `IN_PROGRESS` | FFmpeg resample + level normalisation in `apps/backend/src/jarvis/voice/service.py`; noise suppression stage not built |
+| `P03-T003` | Wake word: default `"Hey JARVIS"` `openWakeWord` model, custom models, sensitivity thresholds | `voice` | `VOICE-001`, `VOICE-002`, `PERF-006` | `IMPLEMENTED` | openWakeWord `hey_jarvis` + custom model paths, threshold config; synthetic detection in `.jarvis/poc/poc04.json`; FAR/FRR on real speech not measured |
+| `P03-T004` | Continuous-listening opt-in toggle and persistent mic-state indicators (orb, tray, window) | `voice` | `VOICE-003`, `VOICE-015`, `SEC-013` | `TESTED` | Off by default; session bound to a live indicator socket (`apps/backend/tests/voice/test_pipeline.py`) |
+| `P03-T005` | Push-to-Talk activation (UI button + in-app shortcut; system-wide binding hook for Phase 4) | `voice` | `VOICE-004` | `TESTED` | PTT partial/final flow (`apps/backend/tests/voice/test_pipeline.py`); system-wide binding is Phase 4 |
+| `P03-T006` | `Silero VAD` speech-boundary segmentation | `voice` | `VOICE-009` | `TESTED` | Silero VAD endpointing with hysteresis (`apps/backend/tests/voice/test_pipeline.py`) |
+| `P03-T007` | `Faster Whisper` chunked/streaming transcription with partial transcripts over WS | `voice` | `VOICE-005` | `TESTED` | faster-whisper partial + final transcripts over WS (`apps/backend/tests/voice/test_pipeline.py`) |
+| `P03-T008` | TTS engine: `Piper`/`Kokoro` synthesis, voice profiles, `0.75x`–`2.0x` speed without pitch shift | `voice` | `VOICE-006`, `VOICE-012`, `VOICE-013` | `IMPLEMENTED` | Piper synthesis, voice profiles, speed range validated; Kokoro not integrated |
+| `P03-T009` | Barge-in: VAD-triggered TTS halt and LLM stream cancellation | `voice` | `VOICE-008` | `TESTED` | VAD barge-in halts playback and cancels the stream (`apps/backend/tests/voice/test_pipeline.py`) |
+| `P03-T010` | Hands-free follow-up window after response completion | `voice` | `VOICE-007` | `TESTED` | Follow-up window (`apps/backend/tests/voice/test_pipeline.py`) |
+| `P03-T011` | Language detection and EN/HI/Hinglish STT/TTS routing | `voice` | `VOICE-014` | `TESTED` | EN/HI/Hinglish routing (`apps/backend/tests/voice/test_pipeline.py`); WER not measured on real speech |
+| `P03-T012` | Voice Orb `SCR-087` (waveform, state ring) and voice screens `SCR-019`–`SCR-024` | `frontend` | `UI-002` | `IMPLEMENTED` | `apps/desktop/src/features/voice` Orb, Indicator, VoicePage; covered by desktop E2E axe scan |
+| `P03-T013` | Voice test suite: WAV fixtures, wake-word FAR/FRR, VAD segmentation, WER on EN/HI/Hinglish | `testing` | `TEST-006` | `IN_PROGRESS` | Synthetic Piper WAV fixtures + pipeline tests; FAR/FRR and WER on recorded speech pending |
 
 ### 7.5 Phase 4 — Desktop Control & System Monitoring
 
@@ -216,117 +216,117 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P05-T001` | Memory/document schema migrations: memory tables, `memory_embeddings` `vec0`, FTS5 virtual tables, indexes | `database` | `PERF-010` | `NOT_STARTED` | — |
-| `P05-T002` | Working memory (session task state, scratch variables, recent tool outputs) | `memory` | `MEMORY-001` | `NOT_STARTED` | — |
-| `P05-T003` | Episodic memory summaries with timestamps and outcomes | `memory` | `MEMORY-002` | `NOT_STARTED` | — |
-| `P05-T004` | Semantic memory facts + structured preferences (style, format, units, locale) | `memory` | `MEMORY-003`, `MEMORY-006` | `NOT_STARTED` | — |
-| `P05-T005` | Procedural memory (patterns, tool chains, recipes) | `memory` | `MEMORY-004` | `NOT_STARTED` | — |
-| `P05-T006` | Incremental document indexer (Markdown, code, PDF, TXT) with file-hash change detection and bounded workers | `memory` | `MEMORY-008`, `PERF-010` | `NOT_STARTED` | — |
-| `P05-T007` | Hybrid retrieval (`sqlite-vec` + FTS5) with re-ranking and source citations | `memory` | `MEMORY-009` | `NOT_STARTED` | — |
-| `P05-T008` | Cross-session conversation index and full-text + semantic conversation search | `memory` | `MEMORY-005`, `AI-005` | `NOT_STARTED` | — |
-| `P05-T009` | Project-scoped knowledge profiles linked to workspaces | `memory` | `MEMORY-007` | `NOT_STARTED` | — |
-| `P05-T010` | Post-turn memory extraction proposals with confidence and user visibility | `memory` | `MEMORY-010` | `NOT_STARTED` | — |
-| `P05-T011` | Inspect/edit/pin/delete with atomic row + vector removal | `memory` | `MEMORY-011` | `NOT_STARTED` | — |
-| `P05-T012` | Retention TTLs, sensitive-pattern exclusions, offline-only lock, instant purge, PII scrubbing | `security` | `MEMORY-012`, `SEC-014` | `NOT_STARTED` | — |
-| `P05-T013` | JSON/Markdown export and checksummed/encrypted backup + restore | `memory` | `MEMORY-013` | `NOT_STARTED` | — |
-| `P05-T014` | Memory UI `SCR-059`–`SCR-064` and conversation search `SCR-012` | `frontend` | `MEMORY-011`, `AI-005` | `NOT_STARTED` | — |
-| `P05-T015` | AI/RAG evaluation harness: recall@k, faithfulness, citation accuracy, tool-call accuracy (deterministic … | `testing` | `TEST-005` | `NOT_STARTED` | — |
+| `P05-T001` | Memory/document schema migrations: memory tables, `memory_embeddings` `vec0`, FTS5 virtual tables, indexes | `database` | `PERF-010` | `TESTED` | Migrations 0001/0004/0007 (vec0 or NumPy BLOB fallback) — `apps/backend/tests/test_memory.py` |
+| `P05-T002` | Working memory (session task state, scratch variables, recent tool outputs) | `memory` | `MEMORY-001` | `TESTED` | `working` memories with 24 h TTL — `apps/backend/tests/test_memory.py` |
+| `P05-T003` | Episodic memory summaries with timestamps and outcomes | `memory` | `MEMORY-002` | `TESTED` | Episodic summaries via `MemoryExtractor.summarize` — `apps/backend/tests/test_memory.py` |
+| `P05-T004` | Semantic memory facts + structured preferences (style, format, units, locale) | `memory` | `MEMORY-003`, `MEMORY-006` | `TESTED` | Semantic memories + pinned context injection — `apps/backend/tests/test_memory.py` |
+| `P05-T005` | Procedural memory (patterns, tool chains, recipes) | `memory` | `MEMORY-004` | `IMPLEMENTED` | `procedural` memory type stored/searched; no recipe-specific tooling |
+| `P05-T006` | Incremental document indexer (Markdown, code, PDF, TXT) with file-hash change detection and bounded workers | `memory` | `MEMORY-008`, `PERF-010` | `TESTED` | Incremental sha256 indexer, PDF via pypdf, PathGuard-confined — `apps/backend/tests/test_memory.py`, live run `.jarvis/evidence/live-rag.txt` |
+| `P05-T007` | Hybrid retrieval (`sqlite-vec` + FTS5) with re-ranking and source citations | `memory` | `MEMORY-009` | `TESTED` | FTS5 bm25 + vector KNN fused with RRF, citations `path#chunk-N` — `apps/backend/tests/test_memory.py`, `apps/backend/tests/eval/test_replay.py` |
+| `P05-T008` | Cross-session conversation index and full-text + semantic conversation search | `memory` | `MEMORY-005`, `AI-005` | `IN_PROGRESS` | Message FTS exists; cross-session semantic conversation search not built |
+| `P05-T009` | Project-scoped knowledge profiles linked to workspaces | `memory` | `MEMORY-007` | `IMPLEMENTED` | `workspace_id` filters on memories/documents; no profile management UI |
+| `P05-T010` | Post-turn memory extraction proposals with confidence and user visibility | `memory` | `MEMORY-010` | `TESTED` | Proposals only, confidence ≥ 0.6, sensitive skipped — `apps/backend/tests/test_memory.py` |
+| `P05-T011` | Inspect/edit/pin/delete with atomic row + vector removal | `memory` | `MEMORY-011` | `TESTED` | Atomic row + vector + FTS removal — `apps/backend/tests/test_memory.py` |
+| `P05-T012` | Retention TTLs, sensitive-pattern exclusions, offline-only lock, instant purge, PII scrubbing | `security` | `MEMORY-012`, `SEC-014` | `IN_PROGRESS` | TTL expiry, secret/PII-pattern rejection, typed-confirm purge tested; offline-only lock not built |
+| `P05-T013` | JSON/Markdown export and checksummed/encrypted backup + restore | `memory` | `MEMORY-013` | `IN_PROGRESS` | JSON/Markdown export + checksummed backup tested; encrypted backup not built |
+| `P05-T014` | Memory UI `SCR-059`–`SCR-064` and conversation search `SCR-012` | `frontend` | `MEMORY-011`, `AI-005` | `IMPLEMENTED` | Memory + Knowledge screens with vitest (`apps/desktop/src/features/memory/MemoryPage.test.tsx`) |
+| `P05-T015` | AI/RAG evaluation harness: recall@k, faithfulness, citation accuracy, tool-call accuracy (deterministic … | `testing` | `TEST-005` | `TESTED` | Replay harness `apps/backend/tests/eval/test_replay.py` (recall@5, MRR@10, faithfulness, citation precision, tool-call accuracy) on synthetic cassettes |
 
 ### 7.7 Phase 6 — Vision Intelligence
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P06-T001` | Vision engine: Ollama VLM adapter, optional cloud vision with `POL-11` approval, on-demand load | `vision` | `VISION-001` | `NOT_STARTED` | — |
-| `P06-T002` | Local OCR (`RapidOCR` primary, `Tesseract` fallback) with line/layout preservation | `vision` | `VISION-002` | `NOT_STARTED` | — |
+| `P06-T001` | Vision engine: Ollama VLM adapter, optional cloud vision with `POL-11` approval, on-demand load | `vision` | `VISION-001` | `IN_PROGRESS` | Local Ollama VLM on user-selected images (`apps/backend/src/jarvis/vision/service.py`, `apps/backend/tests/test_vision.py`); cloud vision not enabled |
+| `P06-T002` | Local OCR (`RapidOCR` primary, `Tesseract` fallback) with line/layout preservation | `vision` | `VISION-002` | `IMPLEMENTED` | Tesseract OCR path when installed; RapidOCR not integrated |
 | `P06-T003` | Active application metadata via D-Bus/AT-SPI/X11 where permitted | `vision` | `VISION-004` | `NOT_STARTED` | — |
-| `P06-T004` | `AppExclusionGuard`: sensitive app/domain exclusion list, fail-safe on unknown window identity | `security` | `VISION-010` | `NOT_STARTED` | — |
+| `P06-T004` | `AppExclusionGuard`: sensitive app/domain exclusion list, fail-safe on unknown window identity | `security` | `VISION-010` | `IN_PROGRESS` | Live window capture fails closed; exclusion list not built |
 | `P06-T005` | Screen summary and workflow-context inference on request | `vision` | `VISION-003` | `NOT_STARTED` | — |
 | `P06-T006` | AT-SPI accessibility tree + bounding-box UI element identification | `vision` | `VISION-005` | `NOT_STARTED` | — |
 | `P06-T007` | Error dialog/terminal recognition and structured handoff to `DeveloperAgent` | `vision` | `VISION-006` | `NOT_STARTED` | — |
 | `P06-T008` | Design comparison split view, non-destructive annotations and local image analysis | `vision` | `VISION-007`, `VISION-008` | `NOT_STARTED` | — |
-| `P06-T009` | GUI automation via RemoteDesktop portal / X11 with per-step approval (`POL-10`) and E-Stop | `vision` | `VISION-009` | `NOT_STARTED` | — |
-| `P06-T010` | Opt-in capture history with auto-purge, thumbnails, instant wipe | `vision` | `VISION-011` | `NOT_STARTED` | — |
-| `P06-T011` | Vision UI `SCR-025`–`SCR-030` | `frontend` | `VISION-001`, `VISION-010` | `NOT_STARTED` | — |
+| `P06-T009` | GUI automation via RemoteDesktop portal / X11 with per-step approval (`POL-10`) and E-Stop | `vision` | `VISION-009` | `BLOCKED` | Needs RemoteDesktop portal consent on the user's session; not attempted |
+| `P06-T010` | Opt-in capture history with auto-purge, thumbnails, instant wipe | `vision` | `VISION-011` | `TESTED` | Opt-in history, thumbnails, retention purge, instant wipe — `apps/backend/tests/test_vision.py` |
+| `P06-T011` | Vision UI `SCR-025`–`SCR-030` | `frontend` | `VISION-001`, `VISION-010` | `IMPLEMENTED` | `apps/desktop/src/features/vision/VisionPage.tsx`; covered by desktop E2E axe scan |
 
 ### 7.8 Phase 7 — Developer Intelligence & MCP Client
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P07-T001` | `DevToolAdapter` interface + `detect_capabilities()` (uses an internal adapter manifest until `PLUG-001` … | `developer` | `DEV-012` | `NOT_STARTED` | — |
-| `P07-T002` | Repository indexer: tree, language breakdown, dependency graph, symbol map | `developer` | `DEV-001` | `NOT_STARTED` | — |
-| `P07-T003` | Git integration: status/diff/log, branch create/switch, commit drafting with approval | `developer` | `DEV-004` | `NOT_STARTED` | — |
-| `P07-T004` | Code generation/explanation/review with mandatory diff preview before writes (`POL-06`) | `developer` | `DEV-002` | `NOT_STARTED` | — |
+| `P07-T001` | `DevToolAdapter` interface + `detect_capabilities()` (uses an internal adapter manifest until `PLUG-001` … | `developer` | `DEV-012` | `TESTED` | Adapter probing → `dev_tool_adapters` — `apps/backend/tests/test_developer.py` |
+| `P07-T002` | Repository indexer: tree, language breakdown, dependency graph, symbol map | `developer` | `DEV-001` | `TESTED` | Tree, languages, symbols, dependencies — `apps/backend/tests/test_developer.py` |
+| `P07-T003` | Git integration: status/diff/log, branch create/switch, commit drafting with approval | `developer` | `DEV-004` | `TESTED` | Hook-free git read/branch; commit/push HIGH with approval — `apps/backend/tests/test_developer.py` |
+| `P07-T004` | Code generation/explanation/review with mandatory diff preview before writes (`POL-06`) | `developer` | `DEV-002` | `IMPLEMENTED` | `dev.write_patch` with sha check + unified diff (MEDIUM); no generation/review agent flow |
 | `P07-T005` | Root-cause debugging assistant correlating traces, logs, commits, sources | `developer` | `DEV-003` | `NOT_STARTED` | — |
-| `P07-T006` | Test generation and approved test-runner execution (`pytest`, `vitest`, `cargo test`) with parsed results | `developer` | `DEV-005` | `NOT_STARTED` | — |
-| `P07-T007` | Build pipeline execution with streamed output and error extraction | `developer` | `DEV-006` | `NOT_STARTED` | — |
-| `P07-T008` | Manifest inspection for outdated/vulnerable dependencies | `developer` | `DEV-007` | `NOT_STARTED` | — |
-| `P07-T009` | Local HTTP API tester and read-only SQLite schema explorer | `developer` | `DEV-008` | `NOT_STARTED` | — |
-| `P07-T010` | Docker containers/images/logs/Compose with risk-tiered approvals | `developer` | `DEV-009` | `NOT_STARTED` | — |
-| `P07-T011` | Static security/quality analysis (secret scan, Ruff/ESLint) and hotspot guidance | `developer` | `DEV-010` | `NOT_STARTED` | — |
+| `P07-T006` | Test generation and approved test-runner execution (`pytest`, `vitest`, `cargo test`) with parsed results | `developer` | `DEV-005` | `TESTED` | Fixed runner templates, parsed summaries — `apps/backend/tests/test_developer.py`; test generation not built |
+| `P07-T007` | Build pipeline execution with streamed output and error extraction | `developer` | `DEV-006` | `TESTED` | Build templates + error extraction — `apps/backend/tests/test_developer.py` |
+| `P07-T008` | Manifest inspection for outdated/vulnerable dependencies | `developer` | `DEV-007` | `IMPLEMENTED` | Manifest parsing + user-triggered OSV.dev check (network call not exercised in tests) |
+| `P07-T009` | Local HTTP API tester and read-only SQLite schema explorer | `developer` | `DEV-008` | `TESTED` | Localhost-only HTTP tester, read-only SQLite explorer — `apps/backend/tests/test_developer.py` |
+| `P07-T010` | Docker containers/images/logs/Compose with risk-tiered approvals | `developer` | `DEV-009` | `TESTED` | Containers/logs; stop/restart/prune require approval — `apps/backend/tests/test_developer.py`; images/Compose not built |
+| `P07-T011` | Static security/quality analysis (secret scan, Ruff/ESLint) and hotspot guidance | `developer` | `DEV-010` | `TESTED` | Secret scan without values, ruff/eslint templates — `apps/backend/tests/test_developer.py` |
 | `P07-T012` | Architecture summary and documentation generation | `developer` | `DEV-011` | `NOT_STARTED` | — |
-| `P07-T013` | External AI tool adapters: Claude Code, Cursor, Codex CLI, Antigravity, VS Code (CLI/MCP/fallback modes) | `developer` | `DEV-013` | `NOT_STARTED` | — |
-| `P07-T014` | Safe adapters: Git, GitHub (`gh`/API), Docker, Postman/`newman`, Terminal sessions | `developer` | `DEV-014` | `NOT_STARTED` | — |
-| `P07-T015` | MCP client: `stdio` and local SSE/Streamable HTTP transports, lifecycle, timeouts | `plugins` | `PLUG-004` | `NOT_STARTED` | — |
-| `P07-T016` | MCP tool discovery, schema validation, namespace prefixing, risk classification, untrusted-output handling | `plugins` | `PLUG-005` | `NOT_STARTED` | — |
-| `P07-T017` | Developer UI `SCR-044`–`SCR-052` and MCP settings in `SCR-084` | `frontend` | `DEV-001`, `DEV-013`, `PLUG-004` | `NOT_STARTED` | — |
+| `P07-T013` | External AI tool adapters: Claude Code, Cursor, Codex CLI, Antigravity, VS Code (CLI/MCP/fallback modes) | `developer` | `DEV-013` | `IN_PROGRESS` | Detection + open-in-editor; no deep CLI/MCP integration per tool |
+| `P07-T014` | Safe adapters: Git, GitHub (`gh`/API), Docker, Postman/`newman`, Terminal sessions | `developer` | `DEV-014` | `IN_PROGRESS` | Git and Docker done; `gh`, newman and terminal sessions not built |
+| `P07-T015` | MCP client: `stdio` and local SSE/Streamable HTTP transports, lifecycle, timeouts | `plugins` | `PLUG-004` | `IN_PROGRESS` | stdio transport with lifecycle/timeouts tested; SSE/Streamable HTTP not built |
+| `P07-T016` | MCP tool discovery, schema validation, namespace prefixing, risk classification, untrusted-output handling | `plugins` | `PLUG-005` | `TESTED` | Schema-derived arg models (extra=forbid), `mcp.` prefix, HIGH until trusted, untrusted output — `apps/backend/tests/test_developer.py` |
+| `P07-T017` | Developer UI `SCR-044`–`SCR-052` and MCP settings in `SCR-084` | `frontend` | `DEV-001`, `DEV-013`, `PLUG-004` | `IMPLEMENTED` | Developer + MCP screens with vitest (`apps/desktop/src/features/developer/developer.test.tsx`) |
 
 ### 7.9 Phase 8 — Automation Engine & Plugin Platform
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P08-T001` | Workflow definition storage with immutable versions and run-history tables | `automation` | `AUTO-009`, `AUTO-011` | `NOT_STARTED` | — |
-| `P08-T002` | DAG executor: sequential, conditional branches, bounded parallel fan-out | `automation` | `AUTO-005` | `NOT_STARTED` | — |
-| `P08-T003` | `APScheduler` persistent job store for cron/interval triggers | `automation` | `AUTO-003` | `NOT_STARTED` | — |
-| `P08-T004` | Event triggers subscribed to EventBus topics (system alerts, file changes, intel events) | `automation` | `AUTO-004` | `NOT_STARTED` | — |
-| `P08-T005` | `ApprovalStep` pause/resume/reject/timeout semantics | `automation` | `AUTO-006` | `NOT_STARTED` | — |
-| `P08-T006` | Per-step retry policies (exponential backoff) and timeouts | `automation` | `AUTO-007` | `NOT_STARTED` | — |
-| `P08-T007` | Cancellation, checkpoint resume, failure recovery, Emergency Stop preemption | `automation` | `AUTO-008` | `NOT_STARTED` | — |
-| `P08-T008` | Run history persistence: step inputs/outputs, durations, error traces | `automation` | `AUTO-009` | `NOT_STARTED` | — |
-| `P08-T009` | Global/per-workflow concurrency limits and idempotency keys on mutating endpoints | `automation` | `AUTO-010`, `API-007` | `NOT_STARTED` | — |
-| `P08-T010` | Workflow templates, version diff and rollback | `automation` | `AUTO-011` | `NOT_STARTED` | — |
-| `P08-T011` | `WorkflowAgent` natural-language → validated workflow definition | `automation` | `AUTO-001` | `NOT_STARTED` | — |
-| `P08-T012` | Automation UI `SCR-037`–`SCR-043` incl. visual DAG builder | `frontend` | `AUTO-002` | `NOT_STARTED` | — |
-| `P08-T013` | Plugin registry parsing signed/verified `jarvis-plugin.json` manifests; migrate dev-tool adapter manifest | `plugins` | `PLUG-001` | `NOT_STARTED` | — |
-| `P08-T014` | Plugin lifecycle: discover, approved install (`POL-13`), enable/disable, update, uninstall | `plugins` | `PLUG-002` | `NOT_STARTED` | — |
-| `P08-T015` | Plugin permission scopes and process/sandbox isolation | `plugins` | `PLUG-003` | `NOT_STARTED` | — |
+| `P08-T001` | Workflow definition storage with immutable versions and run-history tables | `automation` | `AUTO-009`, `AUTO-011` | `TESTED` | Immutable versions, run/step history — `apps/backend/tests/test_automation.py` |
+| `P08-T002` | DAG executor: sequential, conditional branches, bounded parallel fan-out | `automation` | `AUTO-005` | `TESTED` | Sequential, conditional, parallel (≤3) — `apps/backend/tests/test_automation.py` |
+| `P08-T003` | `APScheduler` persistent job store for cron/interval triggers | `automation` | `AUTO-003` | `TESTED` | Own 5-field cron + interval scheduler (no APScheduler) with coalescing and 300 s misfire grace — `apps/backend/tests/test_automation.py` |
+| `P08-T004` | Event triggers subscribed to EventBus topics (system alerts, file changes, intel events) | `automation` | `AUTO-004` | `TESTED` | EventBus topic triggers with filter/cooldown/loop guard; file-watch in approved workspaces — `apps/backend/tests/test_automation.py` |
+| `P08-T005` | `ApprovalStep` pause/resume/reject/timeout semantics | `automation` | `AUTO-006` | `TESTED` | Approval node + HIGH tool steps pause/resume/reject/expire — `apps/backend/tests/test_automation.py` |
+| `P08-T006` | Per-step retry policies (exponential backoff) and timeouts | `automation` | `AUTO-007` | `TESTED` | Transient-only jittered backoff, per-step timeouts — `apps/backend/tests/test_automation.py` |
+| `P08-T007` | Cancellation, checkpoint resume, failure recovery, Emergency Stop preemption | `automation` | `AUTO-008` | `TESTED` | Cancel, E-Stop, crash recovery, checkpoint resume — `apps/backend/tests/test_automation.py` |
+| `P08-T008` | Run history persistence: step inputs/outputs, durations, error traces | `automation` | `AUTO-009` | `TESTED` | Step inputs/outputs (redacted), durations, errors — `apps/backend/tests/test_automation.py` |
+| `P08-T009` | Global/per-workflow concurrency limits and idempotency keys on mutating endpoints | `automation` | `AUTO-010`, `API-007` | `TESTED` | Global 4 / per-workflow limits, idempotency keys — `apps/backend/tests/test_automation.py` |
+| `P08-T010` | Workflow templates, version diff and rollback | `automation` | `AUTO-011` | `TESTED` | Templates, structural diff, rollback — `apps/backend/tests/test_automation.py` |
+| `P08-T011` | `WorkflowAgent` natural-language → validated workflow definition | `automation` | `AUTO-001` | `TESTED` | NL → validated unsaved draft via local model — `apps/backend/tests/test_automation.py` |
+| `P08-T012` | Automation UI `SCR-037`–`SCR-043` incl. visual DAG builder | `frontend` | `AUTO-002` | `IMPLEMENTED` | `apps/desktop/src/features/automation` builder, runs, schedules; desktop E2E workflow journey + axe |
+| `P08-T013` | Plugin registry parsing signed/verified `jarvis-plugin.json` manifests; migrate dev-tool adapter manifest | `plugins` | `PLUG-001` | `TESTED` | ed25519-signed manifests covering every file, publisher trust — `apps/backend/tests/test_plugins.py`; adapter manifest not migrated |
+| `P08-T014` | Plugin lifecycle: discover, approved install (`POL-13`), enable/disable, update, uninstall | `plugins` | `PLUG-002` | `TESTED` | Inspect → POL-13 install by manifest hash → enable/disable/update/uninstall — `apps/backend/tests/test_plugins.py` |
+| `P08-T015` | Plugin permission scopes and process/sandbox isolation | `plugins` | `PLUG-003` | `TESTED` | bubblewrap sandbox: no network/host files unless granted, verified live — `apps/backend/tests/test_plugins.py` |
 
 ### 7.10 Phase 9 — Technology Intelligence & Personal Productivity
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P09-T001` | Source registry and feed fetcher (RSS/Atom/official APIs) with ETag/Last-Modified, `429`/`Retry-After` … | `intelligence` | `NEWS-001`, `NEWS-002` | `NOT_STARTED` | — |
-| `P09-T002` | Canonical-URL + similarity-hash deduplication | `intelligence` | `NEWS-003` | `NOT_STARTED` | — |
-| `P09-T003` | AI summaries/takeaways/tags with mandatory source attribution and untrusted-content isolation | `intelligence` | `NEWS-004`, `NEWS-010` | `NOT_STARTED` | — |
-| `P09-T004` | GitHub trending discovery via official APIs/RSS with filters | `intelligence` | `NEWS-006` | `NOT_STARTED` | — |
-| `P09-T005` | Stack-aware ranking and recommendations | `intelligence` | `NEWS-005` | `NOT_STARTED` | — |
-| `P09-T006` | Daily Technology Briefing compilation and critical CVE/release notifications | `intelligence` | `NEWS-007`, `NEWS-008` | `NOT_STARTED` | — |
-| `P09-T007` | Bookmarks, full-text search, filters, save-to-memory | `intelligence` | `NEWS-009` | `NOT_STARTED` | — |
-| `P09-T008` | Intelligence UI `SCR-065`–`SCR-070` | `frontend` | `NEWS-001`, `NEWS-009` | `NOT_STARTED` | — |
-| `P09-T009` | Local calendar with optional ICS/CalDAV sync adapters | `productivity` | `PROD-001` | `NOT_STARTED` | — |
-| `P09-T010` | Tasks and desktop reminders | `productivity` | `PROD-003` | `NOT_STARTED` | — |
-| `P09-T011` | Markdown notes linked to the knowledge base/RAG | `productivity` | `PROD-004` | `NOT_STARTED` | — |
-| `P09-T012` | Document/PDF analysis with page-cited Q&A | `productivity` | `PROD-005` | `NOT_STARTED` | — |
-| `P09-T013` | Email triage (optional IMAP/OAuth) with draft-only default and `Critical` send/delete approval | `productivity` | `PROD-002` | `NOT_STARTED` | — |
-| `P09-T014` | Personal Daily Briefing `SCR-008` (agenda, tasks, system health, tech news) | `productivity` | `PROD-006` | `NOT_STARTED` | — |
-| `P09-T015` | Focus Mode and personal routines (notification muting, layouts, Pomodoro) | `productivity` | `PROD-007` | `NOT_STARTED` | — |
-| `P09-T016` | Productivity UI `SCR-071`–`SCR-076` | `frontend` | `PROD-003`, `PROD-004`, `PROD-005` | `NOT_STARTED` | — |
+| `P09-T001` | Source registry and feed fetcher (RSS/Atom/official APIs) with ETag/Last-Modified, `429`/`Retry-After` … | `intelligence` | `NEWS-001`, `NEWS-002` | `TESTED` | ETag/Last-Modified, 429/503 Retry-After, defusedxml, 5 MB cap — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T002` | Canonical-URL + similarity-hash deduplication | `intelligence` | `NEWS-003` | `TESTED` | Canonical URL + title-Jaccard near-dup — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T003` | AI summaries/takeaways/tags with mandatory source attribution and untrusted-content isolation | `intelligence` | `NEWS-004`, `NEWS-010` | `TESTED` | Structured summaries with untrusted wrapping + source URL — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T004` | GitHub trending discovery via official APIs/RSS with filters | `intelligence` | `NEWS-006` | `IMPLEMENTED` | GitHub search API source + language filter UI; network not exercised in tests |
+| `P09-T005` | Stack-aware ranking and recommendations | `intelligence` | `NEWS-005` | `TESTED` | Stack keywords + workspace languages + recency + CVSS — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T006` | Daily Technology Briefing compilation and critical CVE/release notifications | `intelligence` | `NEWS-007`, `NEWS-008` | `TESTED` | Tech briefing; critical CVE notify + event — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T007` | Bookmarks, full-text search, filters, save-to-memory | `intelligence` | `NEWS-009` | `TESTED` | Bookmarks, FTS, filters, save-to-knowledge — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T008` | Intelligence UI `SCR-065`–`SCR-070` | `frontend` | `NEWS-001`, `NEWS-009` | `IMPLEMENTED` | Intel screens with vitest (`apps/desktop/src/features/intel/intel.test.tsx`) |
+| `P09-T009` | Local calendar with optional ICS/CalDAV sync adapters | `productivity` | `PROD-001` | `IN_PROGRESS` | Local calendar + ICS import tested; CalDAV not built |
+| `P09-T010` | Tasks and desktop reminders | `productivity` | `PROD-003` | `TESTED` | Tasks + once-only reminders, muted in focus — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T011` | Markdown notes linked to the knowledge base/RAG | `productivity` | `PROD-004` | `TESTED` | Notes indexed as `note://` into RAG — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T012` | Document/PDF analysis with page-cited Q&A | `productivity` | `PROD-005` | `IN_PROGRESS` | PDF text indexing + chunk citations; page-level citations not built |
+| `P09-T013` | Email triage (optional IMAP/OAuth) with draft-only default and `Critical` send/delete approval | `productivity` | `PROD-002` | `BLOCKED` | Needs the user's mail account authorization (IMAP/OAuth); not connected |
+| `P09-T014` | Personal Daily Briefing `SCR-008` (agenda, tasks, system health, tech news) | `productivity` | `PROD-006` | `TESTED` | Agenda, tasks/overdue, metrics, alerts, intel — `apps/backend/tests/test_productivity_intel.py` |
+| `P09-T015` | Focus Mode and personal routines (notification muting, layouts, Pomodoro) | `productivity` | `PROD-007` | `IN_PROGRESS` | Focus timer + GNOME DND tested; routines/layouts not built |
+| `P09-T016` | Productivity UI `SCR-071`–`SCR-076` | `frontend` | `PROD-003`, `PROD-004`, `PROD-005` | `IMPLEMENTED` | Productivity screens with vitest (`apps/desktop/src/features/productivity/productivity.test.tsx`) |
 
 ### 7.11 Phase 10 — Hardening, Performance & v1.0 Release
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P10-T001` | Reproducible benchmark scripts (startup, idle RAM/CPU, API p95, model load/unload) in `scripts/` | `testing` | `TEST-007` | `NOT_STARTED` | — |
-| `P10-T002` | Cold-start optimisation and measurement to interactive Command Center | `performance` | `PERF-001` | `NOT_STARTED` | — |
-| `P10-T003` | Idle RAM/CPU optimisation and measurement (Tauri + FastAPI, models unloaded) | `performance` | `PERF-002`, `PERF-003` | `NOT_STARTED` | — |
-| `P10-T004` | Complete Playwright E2E + accessibility suite across onboarding, chat, approvals, workflows | `testing` | `TEST-003` | `NOT_STARTED` | — |
-| `P10-T005` | Full security test plan run, threat-model review, fix all critical/high findings | `testing` | `TEST-004` | `NOT_STARTED` | — |
-| `P10-T006` | Release AI-evaluation and voice benchmark runs on reference hardware | `testing` | `TEST-005`, `TEST-006` | `NOT_STARTED` | — |
-| `P10-T007` | Plugin SDK (Python/JSON-schema) and compatibility versioning guide | `plugins` | `PLUG-006` | `NOT_STARTED` | — |
-| `P10-T008` | Ubuntu packaging (`.deb`/AppImage) and systemd user service integration | `release` | — (enabling) | `NOT_STARTED` | — |
-| `P10-T009` | Update strategy: signed updates, pre-update DB snapshot, rollback | `release` | — (enabling) | `NOT_STARTED` | — |
-| `P10-T010` | Release CI/CD pipeline with artifact signing and checksums | `release` | `TEST-008` | `NOT_STARTED` | — |
-| `P10-T011` | Clean-machine install verification (Tier 1/2, Wayland/X11) and troubleshooting guide updates | `release` | — (enabling) | `NOT_STARTED` | — |
-| `P10-T012` | Final requirements traceability, validation report and release Go/No-Go | `release` | — (enabling) | `NOT_STARTED` | — |
+| `P10-T001` | Reproducible benchmark scripts (startup, idle RAM/CPU, API p95, model load/unload) in `scripts/` | `testing` | `TEST-007` | `IN_PROGRESS` | Measured startup/idle in POC reports; consolidated benchmark script not built |
+| `P10-T002` | Cold-start optimisation and measurement to interactive Command Center | `performance` | `PERF-001` | `IN_PROGRESS` | Release launch→ready 886–1181 ms measured (target < 3 s); not on reference hardware |
+| `P10-T003` | Idle RAM/CPU optimisation and measurement (Tauri + FastAPI, models unloaded) | `performance` | `PERF-002`, `PERF-003` | `IN_PROGRESS` | Idle PSS 339 MB measured vs 300 MB target — not met; CPU within target |
+| `P10-T004` | Complete Playwright E2E + accessibility suite across onboarding, chat, approvals, workflows | `testing` | `TEST-003` | `TESTED` | Playwright journeys + axe across setup, chat, approvals, workflows, voice, vision — `tests/e2e/desktop.mjs`, CI `desktop-e2e` |
+| `P10-T005` | Full security test plan run, threat-model review, fix all critical/high findings | `testing` | `TEST-004` | `IN_PROGRESS` | Security regression tests in suite; full TC-SEC plan run + threat-model review outstanding |
+| `P10-T006` | Release AI-evaluation and voice benchmark runs on reference hardware | `testing` | `TEST-005`, `TEST-006` | `BLOCKED` | Needs the reference hardware matrix |
+| `P10-T007` | Plugin SDK (Python/JSON-schema) and compatibility versioning guide | `plugins` | `PLUG-006` | `IMPLEMENTED` | `packages/plugin-sdk`, `docs/07-api/PLUGIN-SDK.md` |
+| `P10-T008` | Ubuntu packaging (`.deb`/AppImage) and systemd user service integration | `release` | — (enabling) | `IN_PROGRESS` | Packaging scripts + systemd user unit (not installed); clean-install verification pending |
+| `P10-T009` | Update strategy: signed updates, pre-update DB snapshot, rollback | `release` | — (enabling) | `IN_PROGRESS` | `packaging/update.py` with pre-update snapshot; signing keys not provisioned |
+| `P10-T010` | Release CI/CD pipeline with artifact signing and checksums | `release` | `TEST-008` | `IN_PROGRESS` | `.github/workflows/release.yml` with checksums; artifact signing needs a release key (owner) |
+| `P10-T011` | Clean-machine install verification (Tier 1/2, Wayland/X11) and troubleshooting guide updates | `release` | — (enabling) | `BLOCKED` | Needs clean Tier 1/2 machines (Wayland/X11) |
+| `P10-T012` | Final requirements traceability, validation report and release Go/No-Go | `release` | — (enabling) | `IN_PROGRESS` | `docs/16-validation/PRODUCTION-READINESS-REPORT.md`; Go/No-Go is an owner decision |
 
 ## 8. Change Log
 

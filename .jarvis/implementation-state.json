@@ -1,36 +1,47 @@
 {
-  "schema": 1,
-  "updated": "2026-12-16",
-  "last_commit": "c1c77d5",
-  "active_phase": 10,
-  "gate_p00": "pending: Rust keyring round trip passed, synthetic voice evidence only, interactive orb and hardware matrix pending",
-  "phases": {
-    "0": "IN_PROGRESS",
-    "1": "IN_PROGRESS",
-    "2": "IN_PROGRESS",
-    "3": "IN_PROGRESS",
-    "4": "IN_PROGRESS",
-    "5": "IN_PROGRESS",
-    "6": "IN_PROGRESS",
-    "7": "IN_PROGRESS",
-    "8": "IN_PROGRESS",
-    "9": "IN_PROGRESS",
-    "10": "IN_PROGRESS"
-  },
-  "blockers": [
-    "GATE-P00 owner sign-off outstanding",
-    "Reference hardware and clean-install matrix pending"
-  ],
-  "next_tasks": [
-    "Recheck desktop E2E contrast and security regressions",
-    "Measure packaged startup and idle usage",
-    "Record release readiness"
-  ],
-  "validation": {
-    "docs": "python3 scripts/validate-docs.py",
-    "implementation": "python3 scripts/validate-implementation.py",
-    "backend": "bash scripts/run-backend.sh lint && bash scripts/run-backend.sh test",
-    "frontend": "npx turbo run lint typecheck test build",
-    "tauri": "cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
-  }
+ "schema": 1,
+ "updated": "2026-12-16",
+ "last_commit": "23fa7e1",
+ "active_phase": 10,
+ "gate_p00": "pending: Rust keyring round trip passed, synthetic voice evidence only, interactive orb and hardware matrix pending",
+ "phases": {
+  "0": "IN_PROGRESS",
+  "1": "IN_PROGRESS",
+  "2": "IN_PROGRESS",
+  "3": "IN_PROGRESS",
+  "4": "IN_PROGRESS",
+  "5": "IN_PROGRESS",
+  "6": "IN_PROGRESS",
+  "7": "IN_PROGRESS",
+  "8": "IN_PROGRESS",
+  "9": "IN_PROGRESS",
+  "10": "IN_PROGRESS"
+ },
+ "blockers": [
+  "GATE-P00 owner sign-off outstanding",
+  "Reference hardware and clean-install matrix pending",
+  "Idle RAM 400-415 MB vs 300 MB target",
+  "Release signing key not provisioned",
+  "Email triage needs account authorization",
+  "GUI automation needs RemoteDesktop portal consent"
+ ],
+ "next_tasks": [
+  "Owner Go/No-Go on docs/16-validation/PRODUCTION-READINESS-REPORT.md",
+  "Reduce idle RAM (lazy-load voice runtime in sidecar, WebKit tuning)",
+  "Run full TC-SEC plan and threat-model review",
+  "Record real-speech corpus for wake FAR/FRR and WER",
+  "Build release artifacts only via the ubuntu:24.04 container"
+ ],
+ "validation": {
+  "docs": "python3 scripts/validate-docs.py",
+  "implementation": "python3 scripts/validate-implementation.py",
+  "backend": "bash scripts/run-backend.sh lint && bash scripts/run-backend.sh test",
+  "frontend": "npx turbo run lint typecheck test build",
+  "tauri": "cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+ },
+ "evidence": {
+  "packaged": ".jarvis/evidence/packaged-measure.json",
+  "readiness": "docs/16-validation/PRODUCTION-READINESS-REPORT.md",
+  "ci": "run 49761258420 green on 23fa7e1"
+ }
 }

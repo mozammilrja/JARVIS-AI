@@ -8,3 +8,11 @@
    backend ruff + pytest, `npx turbo run lint typecheck test build`.
 5. Commit and push to `origin main` at each milestone. No AI co-author trailers.
 6. Never mark a task `TESTED` without a CI run reference, or `VERIFIED` without gate sign-off.
+
+## Checkpoint 2026-12-16 (23fa7e1+)
+- Readiness: `docs/16-validation/PRODUCTION-READINESS-REPORT.md`, which recommends No-Go for production.
+- CI is green again. Root cause: the NumPy vector fallback was missing; migration 0007 adds it.
+- Tracker and traceability now reflect real status. Nothing is VERIFIED.
+- Packaged measurements are in `.jarvis/evidence/packaged-measure.json`. The idle RAM target is missed.
+- Build release artifacts only in the ubuntu:24.04 container. The host build needs glibc 2.43.
+- Before resuming, read the `blockers` in implementation-state.json. They all need owner input.
