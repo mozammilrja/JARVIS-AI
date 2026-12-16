@@ -111,6 +111,7 @@ Wildcards used in [AGENT-REGISTRY.md](AGENT-REGISTRY.md) (`productivity.tasks_*`
 | Tool | Tier | Policy | RO | UT | Agents |
 | :--- | :-: | :-: | :-: | :-: | :--- |
 | `file.search` / `file.read_metadata` | Low | `POL-02` | ✓ | | file |
+| `file.read_text` (≤ 256 KB, approved roots) | Low | `POL-02` | ✓ | ✓ | file |
 | `file.move_rename` / `file.archive` | Medium | `POL-02`/`POL-06` scope | | | file |
 | `file.delete` (single) | High | `POL-07` | | | file |
 | `file.delete` (recursive / > 50 items) | Critical (dynamic) | `POL-07` | | | file |

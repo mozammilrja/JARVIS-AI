@@ -1,7 +1,7 @@
 # Implementation Tracker — JARVIS AI
 
-**Version:** 1.0.0 | **Status:** Approved Baseline (Implementation: `NOT_STARTED`)  
-**Active Phase:** Phase 0 — Technical POC (not yet started) | **Last Updated:** Documentation baseline (no implementation activity recorded)
+**Version:** 1.1.0 | **Status:** Implementation under way  
+**Active Phase:** Phase 0 gate pending (Tauri/voice blocked on system packages); Phases 1, 2, 4 partially implemented ahead of gate — see [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md) §2 | **Last Updated:** 2026-12-16
 
 ---
 
@@ -55,19 +55,21 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 | :--- | :--- |
 | Phases `VERIFIED` | 0 / 11 |
 | Tasks `VERIFIED` | 0 / 167 |
+| Tasks `IMPLEMENTED` (local tests pass; CI run pending) | 24 / 167 |
+| Tasks `IN_PROGRESS` / `BLOCKED` | 23 / 7 |
 | Requirements `VERIFIED` | 0 / 178 |
-| POC gates resolved | 0 / 7 |
-| Application source code present | No (`apps/`, `packages/`, `scripts/` not yet created) |
+| POC gates resolved | 4 / 7 (`POC-02`, `POC-03`, `POC-05`, `POC-07`; `POC-06` Python only) |
+| Application source code present | Yes — `apps/backend`, `apps/desktop` (web UI; no `src-tauri` yet), `packages/*`, `scripts/` |
 
 ## 5. Phase Status
 
 | Phase | Plan | Tasks | Status | Gate | Gate Evidence | Notes |
 | :---: | :--- | :---: | :--- | :--- | :--- | :--- |
-| 0 | [PHASE-00-POC.md](PHASE-00-POC.md) | 12 | `NOT_STARTED` | `GATE-P00` | — | Next to start |
-| 1 | [PHASE-01-FOUNDATION.md](PHASE-01-FOUNDATION.md) | 22 | `NOT_STARTED` | `GATE-P01` | — | Waits on P0 |
-| 2 | [PHASE-02-AI-CORE.md](PHASE-02-AI-CORE.md) | 15 | `NOT_STARTED` | `GATE-P02` | — | Waits on P1 |
+| 0 | [PHASE-00-POC.md](PHASE-00-POC.md) | 12 | `BLOCKED` | `GATE-P00` | [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md) | BLOCKED 5, IMPLEMENTED 4, IN_PROGRESS 3 |
+| 1 | [PHASE-01-FOUNDATION.md](PHASE-01-FOUNDATION.md) | 22 | `BLOCKED` | `GATE-P01` | — | BLOCKED 2, IMPLEMENTED 8, IN_PROGRESS 10 |
+| 2 | [PHASE-02-AI-CORE.md](PHASE-02-AI-CORE.md) | 15 | `IN_PROGRESS` | `GATE-P02` | — | IMPLEMENTED 6, IN_PROGRESS 6 |
 | 3 | [PHASE-03-VOICE.md](PHASE-03-VOICE.md) | 13 | `NOT_STARTED` | `GATE-P03` | — | Waits on P2 |
-| 4 | [PHASE-04-DESKTOP-SYSTEM.md](PHASE-04-DESKTOP-SYSTEM.md) | 19 | `NOT_STARTED` | `GATE-P04` | — | Waits on P1, P2 |
+| 4 | [PHASE-04-DESKTOP-SYSTEM.md](PHASE-04-DESKTOP-SYSTEM.md) | 19 | `IN_PROGRESS` | `GATE-P04` | — | IMPLEMENTED 6, IN_PROGRESS 4 |
 | 5 | [PHASE-05-MEMORY-RAG.md](PHASE-05-MEMORY-RAG.md) | 15 | `NOT_STARTED` | `GATE-P05` | — | Waits on P2 |
 | 6 | [PHASE-06-VISION.md](PHASE-06-VISION.md) | 11 | `NOT_STARTED` | `GATE-P06` | — | Waits on P4, P5 |
 | 7 | [PHASE-07-DEVELOPER-MCP.md](PHASE-07-DEVELOPER-MCP.md) | 17 | `NOT_STARTED` | `GATE-P07` | — | Waits on P4, P5 |
@@ -79,26 +81,26 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 
 | Module | Phases | Tasks | Status | Notes |
 | :--- | :--- | :---: | :--- | :--- |
-| `ai` | 2 | 12 | `NOT_STARTED` | — |
-| `api` | 1 | 3 | `NOT_STARTED` | — |
+| `ai` | 2 | 12 | `IN_PROGRESS` | IMPLEMENTED 6, IN_PROGRESS 4 |
+| `api` | 1 | 3 | `IN_PROGRESS` | IMPLEMENTED 1, IN_PROGRESS 1 |
 | `automation` | 8 | 11 | `NOT_STARTED` | — |
-| `backend-core` | 1 | 1 | `NOT_STARTED` | — |
-| `database` | 1, 5 | 2 | `NOT_STARTED` | — |
-| `desktop` | 4 | 11 | `NOT_STARTED` | — |
+| `backend-core` | 1 | 1 | `IMPLEMENTED` | IMPLEMENTED 1 |
+| `database` | 1, 5 | 2 | `IN_PROGRESS` | IN_PROGRESS 1 |
+| `desktop` | 4 | 11 | `IN_PROGRESS` | IMPLEMENTED 5, IN_PROGRESS 1 |
 | `developer` | 7 | 14 | `NOT_STARTED` | — |
-| `frontend` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | 14 | `NOT_STARTED` | — |
-| `infra` | 1 | 2 | `NOT_STARTED` | — |
+| `frontend` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | 14 | `IN_PROGRESS` | IN_PROGRESS 6 |
+| `infra` | 1 | 2 | `IMPLEMENTED` | IMPLEMENTED 2 |
 | `intelligence` | 9 | 7 | `NOT_STARTED` | — |
 | `memory` | 5 | 11 | `NOT_STARTED` | — |
 | `performance` | 10 | 2 | `NOT_STARTED` | — |
 | `plugins` | 7, 8, 10 | 6 | `NOT_STARTED` | — |
-| `poc` | 0 | 12 | `NOT_STARTED` | — |
+| `poc` | 0 | 12 | `BLOCKED` | BLOCKED 5, IMPLEMENTED 4, IN_PROGRESS 3 |
 | `productivity` | 9 | 7 | `NOT_STARTED` | — |
 | `release` | 10 | 5 | `NOT_STARTED` | — |
-| `security` | 1, 2, 5, 6 | 9 | `NOT_STARTED` | — |
-| `system` | 4 | 4 | `NOT_STARTED` | — |
-| `tauri` | 1, 4 | 4 | `NOT_STARTED` | — |
-| `testing` | 1, 2, 3, 4, 5, 10 | 10 | `NOT_STARTED` | — |
+| `security` | 1, 2, 5, 6 | 9 | `IN_PROGRESS` | IMPLEMENTED 4, IN_PROGRESS 3 |
+| `system` | 4 | 4 | `IN_PROGRESS` | IMPLEMENTED 1, IN_PROGRESS 2 |
+| `tauri` | 1, 4 | 4 | `BLOCKED` | BLOCKED 2 |
+| `testing` | 1, 2, 3, 4, 5, 10 | 10 | `IN_PROGRESS` | IN_PROGRESS 2 |
 | `vision` | 6 | 9 | `NOT_STARTED` | — |
 | `voice` | 3 | 11 | `NOT_STARTED` | — |
 
@@ -108,64 +110,64 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P00-T001` | Provision reference hardware matrix (Tier 1 CPU-only, Tier 2 GPU) with GNOME 46 Wayland + X11 sessions; … | `poc` | — (enabling) | `NOT_STARTED` | — |
-| `P00-T002` | `POC-01a` Tauri 2 transparent, frameless, always-on-top orb window on Wayland & X11; test NVIDIA … | `poc` | `UI-002` | `NOT_STARTED` | — |
-| `P00-T003` | `POC-01b` Tauri spawns a minimal FastAPI sidecar on a random `127.0.0.1` port with per-boot token and … | `poc` | `SEC-008`, `PERF-001`, `PERF-002` | `NOT_STARTED` | — |
-| `P00-T004` | `POC-02` Load `sqlite-vec` in system and `uv` Python 3.12; run WAL + FTS5 + `vec0` hybrid query on … | `poc` | `MEMORY-009`, `PERF-010` | `NOT_STARTED` | — |
-| `P00-T005` | `POC-03a` Probe `xdg-desktop-portal-gnome`: `Screenshot`, `ScreenCast` + `RestoreToken`, `RemoteDesktop`, … | `poc` | `DESKTOP-006`, `DESKTOP-013`, `VISION-009` | `NOT_STARTED` | — |
-| `P00-T006` | `POC-03b` Assess active-window metadata and AT-SPI2 tree access on Wayland vs X11 (feeds … | `poc` | `VISION-004`, `VISION-010` | `NOT_STARTED` | — |
-| `P00-T007` | `POC-04a` `openWakeWord` + `Silero VAD` on PipeWire capture; measure wake latency, idle CPU, false accepts … | `poc` | `VOICE-001`, `VOICE-009`, `PERF-006` | `NOT_STARTED` | — |
-| `P00-T008` | `POC-04b` `Faster Whisper` (`tiny`/`base`/`small`, `int8`) latency + EN/HI/Hinglish sample WER; `Piper` … | `poc` | `VOICE-005`, `VOICE-006`, `VOICE-008`, `VOICE-014` | `NOT_STARTED` | — |
-| `P00-T009` | `POC-05` Ollama `qwen2.5:3b`/`7b`, `llama3.1:8b`: time-to-first-token, tokens/s, tool-call JSON validity … | `poc` | `AI-006`, `AI-011`, `AI-015`, `PERF-008` | `NOT_STARTED` | — |
-| `P00-T010` | `POC-06` `libsecret` keyring read/write from Rust (Tauri command) and Python (`SecretStorage`); … | `poc` | `SEC-006` | `NOT_STARTED` | — |
-| `P00-T011` | `POC-07` Snapshot developer CLI capability probes (`claude`, `codex`, `agy`/`antigravity`, `cursor`, … | `poc` | `DEV-012`, `DEV-013` | `NOT_STARTED` | — |
-| `P00-T012` | Compile POC findings: per-gate Go / Go-with-fallback / No-Go, measured values, chosen fallbacks; raise … | `poc` | — (enabling) | `NOT_STARTED` | — |
+| `P00-T001` | Provision reference hardware matrix (Tier 1 CPU-only, Tier 2 GPU) with GNOME 46 Wayland + X11 sessions; … | `poc` | — (enabling) | `IN_PROGRESS` | Tier-2 GPU laptop assessed (Ubuntu 26.04, Wayland) — [HARDWARE-ASSESSMENT](../16-validation/poc/HARDWARE-ASSESSMENT.md); Tier-1/X11 not yet |
+| `P00-T002` | `POC-01a` Tauri 2 transparent, frameless, always-on-top orb window on Wayland & X11; test NVIDIA … | `poc` | `UI-002` | `BLOCKED` | Blocked: Rust toolchain + libwebkit2gtk-4.1-dev not installed (needs user sudo) |
+| `P00-T003` | `POC-01b` Tauri spawns a minimal FastAPI sidecar on a random `127.0.0.1` port with per-boot token and … | `poc` | `SEC-008`, `PERF-001`, `PERF-002` | `BLOCKED` | Blocked: Rust toolchain + libwebkit2gtk-4.1-dev not installed (needs user sudo); backend half (random port, token, `/ready`) works — see live-stack evidence |
+| `P00-T004` | `POC-02` Load `sqlite-vec` in system and `uv` Python 3.12; run WAL + FTS5 + `vec0` hybrid query on … | `poc` | `MEMORY-009`, `PERF-010` | `IMPLEMENTED` | Go — `spikes/poc02_sqlite_vec.py`, `.jarvis/poc/poc02.json` |
+| `P00-T005` | `POC-03a` Probe `xdg-desktop-portal-gnome`: `Screenshot`, `ScreenCast` + `RestoreToken`, `RemoteDesktop`, … | `poc` | `DESKTOP-006`, `DESKTOP-013`, `VISION-009` | `IMPLEMENTED` | Go-with-fallback — `.jarvis/poc/poc03-portals.txt` |
+| `P00-T006` | `POC-03b` Assess active-window metadata and AT-SPI2 tree access on Wayland vs X11 (feeds … | `poc` | `VISION-004`, `VISION-010` | `IN_PROGRESS` | AT-SPI bus present; tree walk not yet measured |
+| `P00-T007` | `POC-04a` `openWakeWord` + `Silero VAD` on PipeWire capture; measure wake latency, idle CPU, false accepts … | `poc` | `VOICE-001`, `VOICE-009`, `PERF-006` | `BLOCKED` | Voice stack (openWakeWord/Silero) not installed; ffmpeg missing (needs user sudo) |
+| `P00-T008` | `POC-04b` `Faster Whisper` (`tiny`/`base`/`small`, `int8`) latency + EN/HI/Hinglish sample WER; `Piper` … | `poc` | `VOICE-005`, `VOICE-006`, `VOICE-008`, `VOICE-014` | `BLOCKED` | faster-whisper/Piper not installed; ffmpeg missing (needs user sudo) |
+| `P00-T009` | `POC-05` Ollama `qwen2.5:3b`/`7b`, `llama3.1:8b`: time-to-first-token, tokens/s, tool-call JSON validity … | `poc` | `AI-006`, `AI-011`, `AI-015`, `PERF-008` | `IMPLEMENTED` | qwen2.5:1.5b/3b measured; 7b/8b exceed 4 GB VRAM — `.jarvis/poc/poc05.json` |
+| `P00-T010` | `POC-06` `libsecret` keyring read/write from Rust (Tauri command) and Python (`SecretStorage`); … | `poc` | `SEC-006` | `BLOCKED` | Python SecretStorage Go (`.jarvis/poc/poc06-keyring.txt`); Rust half: Blocked: Rust toolchain + libwebkit2gtk-4.1-dev not installed (needs user sudo) |
+| `P00-T011` | `POC-07` Snapshot developer CLI capability probes (`claude`, `codex`, `agy`/`antigravity`, `cursor`, … | `poc` | `DEV-012`, `DEV-013` | `IMPLEMENTED` | Go — `.jarvis/poc/poc07-devcli.txt` |
+| `P00-T012` | Compile POC findings: per-gate Go / Go-with-fallback / No-Go, measured values, chosen fallbacks; raise … | `poc` | — (enabling) | `IN_PROGRESS` | [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md) |
 
 ### 7.2 Phase 1 — Foundation, Security Core & Desktop Shell
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P01-T001` | Scaffold Turborepo + npm workspaces (`apps/desktop`, `apps/backend`, `packages/shared-types`, … | `infra` | `TEST-008` | `NOT_STARTED` | — |
-| `P01-T002` | Backend skeleton: FastAPI app factory, `ServiceContainer`, internal `EventBus`, structured JSON logging … | `backend-core` | `SEC-006`, `TEST-001` | `NOT_STARTED` | — |
-| `P01-T003` | Startup security guard: refuse `root`, bind `127.0.0.1` only, per-boot 256-bit session token, bearer auth … | `security` | `SEC-001`, `SEC-008`, `API-008` | `NOT_STARTED` | — |
-| `P01-T004` | SQLite WAL bootstrap, migration runner with pre-migration snapshot, core settings/security tables | `database` | `TEST-002` | `NOT_STARTED` | — |
-| `P01-T005` | REST `/api/v1/*` skeleton from `OPENAPI.yaml` with Pydantic v2 models and standard error envelope; … | `api` | `API-001`, `API-002`, `API-004`, `API-006` | `NOT_STARTED` | — |
-| `P01-T006` | Authenticated WebSocket `/ws/v1/events` with bounded backpressure queues and local rate limiting | `api` | `API-003`, `API-005`, `PERF-009` | `NOT_STARTED` | — |
-| `P01-T007` | Codegen pipeline: OpenAPI + WS schemas → `packages/shared-types` (Turborepo `codegen` task) | `api` | `API-002` | `NOT_STARTED` | — |
-| `P01-T008` | `ToolRegistry` with JSON-schema/Pydantic validation, `Low`/`Medium`/`High`/`Critical` risk tiers and … | `security` | `SEC-002`, `SEC-015` | `NOT_STARTED` | — |
-| `P01-T009` | `SafeExecutor` (`shell=False`, executable allowlist) and `PathGuard` (`realpath`, traversal and … | `security` | `SEC-003`, `SEC-004`, `SEC-009` | `NOT_STARTED` | — |
-| `P01-T010` | `ApprovalEngine`: request lifecycle, WS approval prompts, timeout/deny defaults, decision persistence | `security` | `SEC-005` | `NOT_STARTED` | — |
-| `P01-T011` | Tamper-evident (hash-chained) audit log for tool calls, approvals, auth failures, config changes | `security` | `SEC-012` | `NOT_STARTED` | — |
-| `P01-T012` | Keyring bridge: Tauri `#[tauri::command]` + backend access path; no secrets in SQLite/logs | `tauri` | `SEC-006` | `NOT_STARTED` | — |
-| `P01-T013` | Emergency Stop core: cancellation-token registry, `/api/v1/emergency-stop`, in-app `Ctrl+Shift+Escape`, … | `security` | `SEC-011`, `UI-011` | `NOT_STARTED` | — |
-| `P01-T014` | Tauri shell: sidecar spawn/supervision, parent-PID heartbeat, `/ready` wait, main window, typed Rust error … | `tauri` | `SEC-008` | `NOT_STARTED` | — |
-| `P01-T015` | Design system: Tailwind + shadcn/ui + ReUI tokens (verify Tailwind version), dark-first with light theme … | `frontend` | `UI-001`, `UI-010`, `UI-012` | `NOT_STARTED` | — |
-| `P01-T016` | App shell: lazy routes, resizable split panels, keyboard-first navigation, in-app Command Palette `SCR-088` | `frontend` | `UI-004`, `UI-005`, `UI-006`, `PERF-004` | `NOT_STARTED` | — |
-| `P01-T017` | Shared Loading/Empty/Error/Permission-Denied state components and WCAG 2.1 AA baseline (axe checks) | `frontend` | `UI-008`, `UI-009` | `NOT_STARTED` | — |
+| `P01-T001` | Scaffold Turborepo + npm workspaces (`apps/desktop`, `apps/backend`, `packages/shared-types`, … | `infra` | `TEST-008` | `IMPLEMENTED` | commit `88a344b` |
+| `P01-T002` | Backend skeleton: FastAPI app factory, `ServiceContainer`, internal `EventBus`, structured JSON logging … | `backend-core` | `SEC-006`, `TEST-001` | `IMPLEMENTED` | `apps/backend/src/jarvis/app.py`, `events/bus.py`, `logging_setup.py` |
+| `P01-T003` | Startup security guard: refuse `root`, bind `127.0.0.1` only, per-boot 256-bit session token, bearer auth … | `security` | `SEC-001`, `SEC-008`, `API-008` | `IMPLEMENTED` | `main.py` non-root guard, 127.0.0.1 bind, `security/auth.py`; tests in `test_security.py` |
+| `P01-T004` | SQLite WAL bootstrap, migration runner with pre-migration snapshot, core settings/security tables | `database` | `TEST-002` | `IN_PROGRESS` | WAL + checksummed migrations done; pre-migration snapshot not yet wired |
+| `P01-T005` | REST `/api/v1/*` skeleton from `OPENAPI.yaml` with Pydantic v2 models and standard error envelope; … | `api` | `API-001`, `API-002`, `API-004`, `API-006` | `IN_PROGRESS` | Subset of `OPENAPI.yaml` implemented (system, chat, ai, desktop, security, tools) |
+| `P01-T006` | Authenticated WebSocket `/ws/v1/events` with bounded backpressure queues and local rate limiting | `api` | `API-003`, `API-005`, `PERF-009` | `IMPLEMENTED` | `api/routes/ws.py` first-frame auth, bounded per-subscriber queues |
+| `P01-T007` | Codegen pipeline: OpenAPI + WS schemas → `packages/shared-types` (Turborepo `codegen` task) | `api` | `API-002` | `NOT_STARTED` | `packages/shared-types` currently hand-written; codegen pending |
+| `P01-T008` | `ToolRegistry` with JSON-schema/Pydantic validation, `Low`/`Medium`/`High`/`Critical` risk tiers and … | `security` | `SEC-002`, `SEC-015` | `IMPLEMENTED` | `ai/tools/registry.py`, `executor.py` |
+| `P01-T009` | `SafeExecutor` (`shell=False`, executable allowlist) and `PathGuard` (`realpath`, traversal and … | `security` | `SEC-003`, `SEC-004`, `SEC-009` | `IN_PROGRESS` | `PathGuard` done + tested; `run_argv` is shell-free but general SafeExecutor allowlist pending |
+| `P01-T010` | `ApprovalEngine`: request lifecycle, WS approval prompts, timeout/deny defaults, decision persistence | `security` | `SEC-005` | `IMPLEMENTED` | `security/approvals.py` (args-hash bound, single-use, 300 s expiry) |
+| `P01-T011` | Tamper-evident (hash-chained) audit log for tool calls, approvals, auth failures, config changes | `security` | `SEC-012` | `IMPLEMENTED` | `security/audit.py` SHA-256 chain + append-only trigger |
+| `P01-T012` | Keyring bridge: Tauri `#[tauri::command]` + backend access path; no secrets in SQLite/logs | `tauri` | `SEC-006` | `BLOCKED` | Backend `security/keyring.py` done; Tauri command: Blocked: Rust toolchain + libwebkit2gtk-4.1-dev not installed (needs user sudo) |
+| `P01-T013` | Emergency Stop core: cancellation-token registry, `/api/v1/emergency-stop`, in-app `Ctrl+Shift+Escape`, … | `security` | `SEC-011`, `UI-011` | `IN_PROGRESS` | Backend E-Stop + in-app button done; global shortcut pending (P04-T011) |
+| `P01-T014` | Tauri shell: sidecar spawn/supervision, parent-PID heartbeat, `/ready` wait, main window, typed Rust error … | `tauri` | `SEC-008` | `BLOCKED` | Blocked: Rust toolchain + libwebkit2gtk-4.1-dev not installed (needs user sudo) |
+| `P01-T015` | Design system: Tailwind + shadcn/ui + ReUI tokens (verify Tailwind version), dark-first with light theme … | `frontend` | `UI-001`, `UI-010`, `UI-012` | `IN_PROGRESS` | Tailwind v4 tokens + own primitives in `packages/ui`; shadcn/ui + ReUI not yet adopted |
+| `P01-T016` | App shell: lazy routes, resizable split panels, keyboard-first navigation, in-app Command Palette `SCR-088` | `frontend` | `UI-004`, `UI-005`, `UI-006`, `PERF-004` | `IN_PROGRESS` | Lazy routes + Ctrl+K palette done; resizable split panels pending |
+| `P01-T017` | Shared Loading/Empty/Error/Permission-Denied state components and WCAG 2.1 AA baseline (axe checks) | `frontend` | `UI-008`, `UI-009` | `IN_PROGRESS` | State components done; axe checks pending |
 | `P01-T018` | Onboarding Wizard `SCR-001`–`SCR-006` (hardware, portal, model, mic, workspace-root steps with probes … | `frontend` | `UI-007` | `NOT_STARTED` | — |
-| `P01-T019` | Security UI: Pending Approvals `SCR-078`, Approval Overlay `SCR-090`, Audit Log `SCR-079`, E-Stop HUD + … | `frontend` | `UI-011`, `SEC-005`, `SEC-012` | `NOT_STARTED` | — |
-| `P01-T020` | GitHub Actions (`ubuntu-24.04`): ESLint, Prettier, `tsc --noEmit`, Ruff, Clippy, Pytest, Vitest, `cargo … | `infra` | `TEST-008` | `NOT_STARTED` | — |
-| `P01-T021` | Adversarial security suite baseline: command injection, path traversal, symlink escape, approval bypass, … | `testing` | `TEST-004` | `NOT_STARTED` | — |
-| `P01-T022` | Unit/integration harness with temp SQLite + HTTPX, `>= 80%` core coverage gate, API p95 latency … | `testing` | `TEST-001`, `TEST-002`, `PERF-005` | `NOT_STARTED` | — |
+| `P01-T019` | Security UI: Pending Approvals `SCR-078`, Approval Overlay `SCR-090`, Audit Log `SCR-079`, E-Stop HUD + … | `frontend` | `UI-011`, `SEC-005`, `SEC-012` | `IN_PROGRESS` | Approvals, Audit, E-Stop screens done; Approval Overlay SCR-090 pending |
+| `P01-T020` | GitHub Actions (`ubuntu-24.04`): ESLint, Prettier, `tsc --noEmit`, Ruff, Clippy, Pytest, Vitest, `cargo … | `infra` | `TEST-008` | `IMPLEMENTED` | `.github/workflows/ci.yml` (docs, backend, frontend; Clippy/cargo blocked on Tauri) |
+| `P01-T021` | Adversarial security suite baseline: command injection, path traversal, symlink escape, approval bypass, … | `testing` | `TEST-004` | `IN_PROGRESS` | Path traversal, symlink escape, approval bypass, auth tests in `test_security.py` |
+| `P01-T022` | Unit/integration harness with temp SQLite + HTTPX, `>= 80%` core coverage gate, API p95 latency … | `testing` | `TEST-001`, `TEST-002`, `PERF-005` | `IN_PROGRESS` | Temp SQLite + HTTPX harness done; coverage gate pending |
 
 ### 7.3 Phase 2 — AI Conversation Engine
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P02-T001` | `LLMProvider` adapter interface + Ollama adapter (chat, stream, embeddings, health) | `ai` | `AI-006`, `AI-015` | `NOT_STARTED` | — |
+| `P02-T001` | `LLMProvider` adapter interface + Ollama adapter (chat, stream, embeddings, health) | `ai` | `AI-006`, `AI-015` | `IMPLEMENTED` | `ai/providers/ollama.py`; live-stack evidence |
 | `P02-T002` | Cloud adapters (OpenAI, Anthropic, Gemini) with keyring-held keys and `POL-11` redacted-payload approval | `ai` | `AI-006`, `SEC-005`, `SEC-006` | `NOT_STARTED` | — |
-| `P02-T003` | Model Registry, per-conversation/per-agent selection and configurable fallback chains | `ai` | `AI-007`, `AI-008` | `NOT_STARTED` | — |
-| `P02-T004` | `AgentOrchestrator` multi-turn conversation loop (state graph, checkpointing hooks) | `ai` | `AI-001` | `NOT_STARTED` | — |
-| `P02-T005` | Token streaming over WS with user/E-Stop cancellation propagated to provider requests | `ai` | `AI-002`, `SEC-010`, `PERF-007` | `NOT_STARTED` | — |
-| `P02-T006` | Conversation persistence and CRUD (create, rename, archive, switch) in SQLite | `ai` | `AI-003`, `AI-004` | `NOT_STARTED` | — |
-| `P02-T007` | Context manager: rolling window, summary compaction, pinned system context, per-model token budgets/warnings | `ai` | `AI-009`, `AI-010` | `NOT_STARTED` | — |
+| `P02-T003` | Model Registry, per-conversation/per-agent selection and configurable fallback chains | `ai` | `AI-007`, `AI-008` | `IN_PROGRESS` | `ai/models.py` selection + recommender; fallback chains pending |
+| `P02-T004` | `AgentOrchestrator` multi-turn conversation loop (state graph, checkpointing hooks) | `ai` | `AI-001` | `IN_PROGRESS` | Tool loop in `ai/chat.py`; checkpointing pending |
+| `P02-T005` | Token streaming over WS with user/E-Stop cancellation propagated to provider requests | `ai` | `AI-002`, `SEC-010`, `PERF-007` | `IMPLEMENTED` | `chat.stream.*` events; cancel + E-Stop propagation |
+| `P02-T006` | Conversation persistence and CRUD (create, rename, archive, switch) in SQLite | `ai` | `AI-003`, `AI-004` | `IMPLEMENTED` | Conversation CRUD + archive + FTS search |
+| `P02-T007` | Context manager: rolling window, summary compaction, pinned system context, per-model token budgets/warnings | `ai` | `AI-009`, `AI-010` | `IN_PROGRESS` | History token budget done; summary compaction pending |
 | `P02-T008` | Structured response validation against JSON Schema with repair/retry policy | `ai` | `AI-011` | `NOT_STARTED` | — |
-| `P02-T009` | Tool-calling loop strictly via `ToolRegistry` + `ApprovalEngine` (malformed calls → recoverable error) | `ai` | `AI-012` | `NOT_STARTED` | — |
-| `P02-T010` | Prompt-injection defense: untrusted-content envelopes, tool-output quarantine, privilege non-escalation tests | `security` | `SEC-007` | `NOT_STARTED` | — |
-| `P02-T011` | Prompt management, multilingual (EN/HI/Hinglish) system prompts and personality presets | `ai` | `AI-013`, `AI-014` | `NOT_STARTED` | — |
-| `P02-T012` | Usage accounting (`ai_usage_logs`): tokens, latency, local/cloud split, cloud spend estimate | `ai` | `AI-016` | `NOT_STARTED` | — |
-| `P02-T013` | `ModelLifecycleManager`: on-demand load, idle TTL unload (`keep_alive`), memory safety floor | `ai` | `PERF-008` | `NOT_STARTED` | — |
-| `P02-T014` | Chat UI `SCR-011`–`SCR-018` (workspace, model drawer, personality studio, tool inspector, structured … | `frontend` | `AI-001`, `AI-004`, `AI-007`, `AI-014`, `AI-016` | `NOT_STARTED` | — |
+| `P02-T009` | Tool-calling loop strictly via `ToolRegistry` + `ApprovalEngine` (malformed calls → recoverable error) | `ai` | `AI-012` | `IMPLEMENTED` | `MAX_TOOL_ROUNDS=4`, registry + approval gated |
+| `P02-T010` | Prompt-injection defense: untrusted-content envelopes, tool-output quarantine, privilege non-escalation tests | `security` | `SEC-007` | `IN_PROGRESS` | `wrap_untrusted` envelopes for untrusted tool output; adversarial tests pending |
+| `P02-T011` | Prompt management, multilingual (EN/HI/Hinglish) system prompts and personality presets | `ai` | `AI-013`, `AI-014` | `IMPLEMENTED` | `ai/prompts.py` personalities + EN/HI/Hinglish directive |
+| `P02-T012` | Usage accounting (`ai_usage_logs`): tokens, latency, local/cloud split, cloud spend estimate | `ai` | `AI-016` | `IMPLEMENTED` | `ai_usage_logs` written per response (local only so far) |
+| `P02-T013` | `ModelLifecycleManager`: on-demand load, idle TTL unload (`keep_alive`), memory safety floor | `ai` | `PERF-008` | `IN_PROGRESS` | `keep_alive` + unload API; memory safety floor pending |
+| `P02-T014` | Chat UI `SCR-011`–`SCR-018` (workspace, model drawer, personality studio, tool inspector, structured … | `frontend` | `AI-001`, `AI-004`, `AI-007`, `AI-014`, `AI-016` | `IN_PROGRESS` | Chat workspace + usage screen; model drawer/personality studio pending |
 | `P02-T015` | Deterministic LLM replay fixtures for tool-call accuracy and structured-output validity in CI | `testing` | `AI-011`, `AI-012` | `NOT_STARTED` | — |
 
 ### 7.4 Phase 3 — Voice Intelligence
@@ -190,24 +192,24 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 
 | Task ID | Task | Module | Requirement IDs | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P04-T001` | `DisplayServerDetector` + `PlatformDesktopAdapter` capability matrix (Wayland portal / X11) | `desktop` | `DESKTOP-002`, `DESKTOP-012` | `NOT_STARTED` | — |
-| `P04-T002` | `.desktop` discovery, approved-application registry sync, launch/close via allowlist (`POL-05`) | `desktop` | `DESKTOP-009`, `DESKTOP-001` | `NOT_STARTED` | — |
+| `P04-T001` | `DisplayServerDetector` + `PlatformDesktopAdapter` capability matrix (Wayland portal / X11) | `desktop` | `DESKTOP-002`, `DESKTOP-012` | `IMPLEMENTED` | `desktop/platform.py` capability matrix (Wayland verified; X11 untested) |
+| `P04-T002` | `.desktop` discovery, approved-application registry sync, launch/close via allowlist (`POL-05`) | `desktop` | `DESKTOP-009`, `DESKTOP-001` | `IMPLEMENTED` | `.desktop` discovery + allowlisted launch; close unsupported on Wayland |
 | `P04-T003` | Window/workspace management and multi-monitor/DPI geometry within compositor limits | `desktop` | `DESKTOP-002`, `DESKTOP-012` | `NOT_STARTED` | — |
-| `P04-T004` | Volume/mute (PipeWire) and brightness (sysfs/D-Bus) tools | `desktop` | `DESKTOP-004` | `NOT_STARTED` | — |
+| `P04-T004` | Volume/mute (PipeWire) and brightness (sysfs/D-Bus) tools | `desktop` | `DESKTOP-004` | `IMPLEMENTED` | wpctl volume, logind brightness |
 | `P04-T005` | Clipboard read/write with sensitive-content redaction and visibility | `desktop` | `DESKTOP-005` | `NOT_STARTED` | — |
 | `P04-T006` | Screenshot capture via `org.freedesktop.portal.Screenshot` / X11 adapter with denial handling | `desktop` | `DESKTOP-006` | `NOT_STARTED` | — |
-| `P04-T007` | D-Bus `org.freedesktop.Notifications` notifications | `desktop` | `DESKTOP-007` | `NOT_STARTED` | — |
-| `P04-T008` | File search/organise (move, rename, tag, archive) inside approved roots; deletes via `POL-07` | `desktop` | `DESKTOP-008` | `NOT_STARTED` | — |
+| `P04-T007` | D-Bus `org.freedesktop.Notifications` notifications | `desktop` | `DESKTOP-007` | `IMPLEMENTED` | `notify-send` |
+| `P04-T008` | File search/organise (move, rename, tag, archive) inside approved roots; deletes via `POL-07` | `desktop` | `DESKTOP-008` | `IN_PROGRESS` | Search/metadata/read in approved roots; organise ops pending |
 | `P04-T009` | Safe GNOME settings (theme, Do Not Disturb, Wi-Fi status read) | `desktop` | `DESKTOP-010` | `NOT_STARTED` | — |
-| `P04-T010` | Lock/suspend/reboot/shutdown behind `Critical` approval (`POL-08`) | `desktop` | `DESKTOP-011` | `NOT_STARTED` | — |
+| `P04-T010` | Lock/suspend/reboot/shutdown behind `Critical` approval (`POL-08`) | `desktop` | `DESKTOP-011` | `IMPLEMENTED` | `desktop.power_action` Critical tier |
 | `P04-T011` | System-wide shortcuts (Push-to-Talk, Command Palette, Emergency Stop) via `GlobalShortcuts` portal / X11 … | `tauri` | `DESKTOP-013`, `UI-004`, `SEC-011` | `NOT_STARTED` | — |
 | `P04-T012` | System tray `SCR-089`: status, window toggle, mic mute, Emergency Stop | `tauri` | `DESKTOP-014`, `UI-003` | `NOT_STARTED` | — |
-| `P04-T013` | Telemetry collectors: CPU/RAM/swap/disk/net (`psutil`), GPU/VRAM/thermals, battery/uptime | `system` | `SYSTEM-001`, `SYSTEM-002`, `SYSTEM-003` | `NOT_STARTED` | — |
-| `P04-T014` | Top processes, systemd service states, Docker container metrics | `system` | `SYSTEM-004` | `NOT_STARTED` | — |
-| `P04-T015` | Downsampled metric history with retention + threshold alerts via EventBus/notifications | `system` | `SYSTEM-005`, `SYSTEM-006` | `NOT_STARTED` | — |
+| `P04-T013` | Telemetry collectors: CPU/RAM/swap/disk/net (`psutil`), GPU/VRAM/thermals, battery/uptime | `system` | `SYSTEM-001`, `SYSTEM-002`, `SYSTEM-003` | `IN_PROGRESS` | CPU/RAM/swap/disk/net/battery via psutil; GPU/thermals pending (no nvidia-smi) |
+| `P04-T014` | Top processes, systemd service states, Docker container metrics | `system` | `SYSTEM-004` | `IN_PROGRESS` | Top processes done; systemd/Docker pending |
+| `P04-T015` | Downsampled metric history with retention + threshold alerts via EventBus/notifications | `system` | `SYSTEM-005`, `SYSTEM-006` | `IMPLEMENTED` | `system/monitor.py` history + sustained alerts |
 | `P04-T016` | AI diagnostic recommendations and approval-gated remediation actions | `system` | `SYSTEM-007`, `SYSTEM-008` | `NOT_STARTED` | — |
 | `P04-T017` | Open URLs in default browser and permissioned Playwright navigation/automation (isolated profile, … | `desktop` | `DESKTOP-003` | `NOT_STARTED` | — |
-| `P04-T018` | System UI `SCR-053`–`SCR-058`, sandbox/allowlist `SCR-080`, dashboard `SCR-007`, `SCR-009`, `SCR-010` | `frontend` | `SYSTEM-001`, `DESKTOP-009` | `NOT_STARTED` | — |
+| `P04-T018` | System UI `SCR-053`–`SCR-058`, sandbox/allowlist `SCR-080`, dashboard `SCR-007`, `SCR-009`, `SCR-010` | `frontend` | `SYSTEM-001`, `DESKTOP-009` | `IN_PROGRESS` | Telemetry, Processes, History, Sandbox, Command Center screens |
 | `P04-T019` | Wayland + X11 manual verification checklist and adapter integration tests (mocked portals in CI) | `testing` | `TEST-002` | `NOT_STARTED` | — |
 
 ### 7.6 Phase 5 — Personal Memory & RAG
@@ -331,6 +333,7 @@ Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) �
 | Date | Change | Author |
 | :--- | :--- | :--- |
 | — | Tracker baseline created with all phases, modules and tasks `NOT_STARTED` | Documentation baseline |
+| 2026-12-16 | Phase 0 POCs run (4/7 Go); backend foundation, AI core, desktop/system tools and web UI implemented; statuses capped at `IMPLEMENTED` until CI runs; Tauri/voice `BLOCKED` on sudo-installed packages | Implementation agent |
 
 ## 9. Related Documents
 

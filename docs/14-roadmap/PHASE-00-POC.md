@@ -141,17 +141,17 @@ The phase exits only when **every** check below is satisfied and evidenced (CI r
 | `POC-06` | Is `libsecret` usable from Rust and Python? | Read/write works; locked keyring prompts cleanly | Block cloud features until keyring available | [SECRET-MANAGEMENT.md](../09-security/SECRET-MANAGEMENT.md) |
 | `POC-07` | Which developer CLI capabilities actually exist? | `--help` snapshots captured per installed tool | `fallback_only` adapter mode | [DEVELOPER-AGENT.md](../05-developer/DEVELOPER-AGENT.md) |
 
-### 7.2 POC Results (to be filled during execution — never pre-filled)
+### 7.2 POC Results (measured; see [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md))
 
 | POC ID | Hardware Tier | Session | Measured Result | Outcome | Date | Evidence |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POC-01` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-02` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-03` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-04` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-05` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-06` | — | — | _pending_ | `NOT_STARTED` | — | — |
-| `POC-07` | — | — | _pending_ | `NOT_STARTED` | — | — |
+| `POC-01` | Tier 2 | Wayland | Backend half: `/ready` in 0.49 s, RSS 87.2 MB; Tauri not built | `BLOCKED` | 2026-12-16 | [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md) §5 |
+| `POC-02` | Tier 2 | Wayland | 100k vectors hybrid p50 71.8 ms (10k: 7.5 ms); Hindi FTS OK; WAL | Go | 2026-12-16 | `.jarvis/poc/poc02.json` |
+| `POC-03` | Tier 2 | Wayland | Screenshot v2, ScreenCast v5, RemoteDesktop v2, GlobalShortcuts v1; AT-SPI bus present; Shell.Eval denied | Go-with-fallback | 2026-12-16 | `.jarvis/poc/poc03-portals.txt` |
+| `POC-04` | — | — | Voice stack + `ffmpeg` not installed | `BLOCKED` | — | — |
+| `POC-05` | Tier 2 (Vulkan, 4 GB) | Wayland | `qwen2.5:3b` TTFT 137 ms, 30 tok/s, tool JSON 5/5; `1.5b` 219 ms, 56.5 tok/s, 5/5 | Go | 2026-12-16 | `.jarvis/poc/poc05.json` |
+| `POC-06` | Tier 2 | Wayland | Python SecretStorage round trip 20.8 ms; Rust not built | Go (Python) / `BLOCKED` (Rust) | 2026-12-16 | `.jarvis/poc/poc06-keyring.txt` |
+| `POC-07` | Tier 2 | Wayland | claude, codex, cursor, code, antigravity, agy, git, docker snapshots | Go | 2026-12-16 | `.jarvis/poc/poc07-devcli.txt` |
 
 ## 8. Risks & Mitigations
 

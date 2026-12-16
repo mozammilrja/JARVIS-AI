@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "updated": "2026-12-16",
+  "last_commit": "b10a6a2",
+  "active_phase": 0,
+  "gate_p00": "pending — POC-01, POC-04, POC-06(Rust) blocked on system packages",
+  "phases": {
+    "0": "BLOCKED", "1": "BLOCKED", "2": "IN_PROGRESS", "3": "NOT_STARTED", "4": "IN_PROGRESS",
+    "5": "NOT_STARTED", "6": "NOT_STARTED", "7": "NOT_STARTED", "8": "NOT_STARTED", "9": "NOT_STARTED", "10": "NOT_STARTED"
+  },
+  "blockers": [
+    {"id": "SYS-PKGS", "needs": "user sudo", "command": "sudo apt install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev build-essential ffmpeg", "unblocks": ["P00-T002", "P00-T003", "P00-T007", "P00-T008", "P00-T010", "P01-T012", "P01-T014"]},
+    {"id": "RUST", "needs": "user consent to install rustup (user-local)", "unblocks": ["P00-T002", "P01-T014"]}
+  ],
+  "next_tasks": ["P01-T004 pre-migration snapshot", "P01-T007 shared-types codegen", "P01-T009 SafeExecutor allowlist", "P01-T018 onboarding wizard", "P02-T015 replay fixtures", "P05 memory/RAG (POC-02 Go)"],
+  "validation": {
+    "docs": "python3 scripts/validate-docs.py",
+    "implementation": "python3 scripts/validate-implementation.py",
+    "backend": "bash scripts/run-backend.sh lint && bash scripts/run-backend.sh test",
+    "frontend": "npx turbo run lint typecheck test build"
+  }
+}
