@@ -1,0 +1,1 @@
+{ "extends": "@jarvis/config/tsconfig.base.json", "include": ["src"] }

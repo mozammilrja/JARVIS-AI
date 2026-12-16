@@ -1,0 +1,234 @@
+"""Application factory and service container (BACKEND-ARCHITECTURE.md §3)."""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import logging
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from jarvis import __version__
+from jarvis.ai.chat import ChatService
+from jarvis.ai.models import ModelService
+from jarvis.ai.providers.base import LLMProvider
+from jarvis.ai.providers.ollama import OllamaProvider
+from jarvis.ai.tools.builtin.core import register_core_tools
+from jarvis.ai.tools.context import ToolContext
+from jarvis.ai.tools.executor import ToolExecutor
+from jarvis.ai.tools.registry import ToolRegistry
+from jarvis.config import Settings
+from jarvis.db.database import Database
+from jarvis.desktop.platform import PlatformAdapter, detect_platform
+from jarvis.errors import JarvisError
+from jarvis.events.bus import EventBus
+from jarvis.security.approvals import ApprovalEngine
+from jarvis.security.audit import AuditLog
+from jarvis.security.auth import SecurityMiddleware
+from jarvis.security.emergency_stop import EmergencyStop
+from jarvis.security.keyring import KeyringStore
+from jarvis.security.path_guard import PathGuard
+from jarvis.system.monitor import SystemMonitor
+from jarvis.util import new_id, now_iso
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Services:
+    settings: Settings
+    db: Database
+    bus: EventBus
+    audit: AuditLog
+    approvals: ApprovalEngine
+    estop: EmergencyStop
+    path_guard: PathGuard
+    platform: PlatformAdapter
+    monitor: SystemMonitor
+    registry: ToolRegistry
+    executor: ToolExecutor
+    provider: LLMProvider
+    models: ModelService
+    chat: ChatService
+    keyring: KeyringStore
+    started_at: str
+    ready: bool = False
+
+
+def build_services(
+    settings: Settings, *, provider: LLMProvider | None = None, platform: PlatformAdapter | None = None
+) -> Services:
+    settings.ensure_dirs()
+    db = Database(settings.db_path)
+    db.migrate()
+    bus = EventBus()
+    audit = AuditLog(db)
+    approvals = ApprovalEngine(db, bus, settings.approval_ttl_s)
+    estop = EmergencyStop()
+    path_guard = PathGuard(list(settings.approved_fs_roots))
+    platform = platform or detect_platform()
+    monitor = SystemMonitor(db, bus, settings.metrics_interval_s, settings.metrics_persist_every)
+    registry = ToolRegistry()
+    register_core_tools(registry)
+    provider = provider or OllamaProvider(settings.ollama_url)
+
+    def ctx_factory(cid: str, actor: str) -> ToolContext:
+        return ToolContext(
+            correlation_id=cid,
+            actor=actor,
+            db=db,
+            bus=bus,
+            settings=settings,
+            path_guard=path_guard,
+            platform=platform,
+            monitor=monitor,
+        )
+
+    executor = ToolExecutor(registry, approvals, audit, estop, ctx_factory)
+    models = ModelService(db, provider)
+    chat = ChatService(db, bus, provider, registry, executor, estop, models)
+    return Services(
+        settings=settings,
+        db=db,
+        bus=bus,
+        audit=audit,
+        approvals=approvals,
+        estop=estop,
+        path_guard=path_guard,
+        platform=platform,
+        monitor=monitor,
+        registry=registry,
+        executor=executor,
+        provider=provider,
+        models=models,
+        chat=chat,
+        keyring=KeyringStore(),
+        started_at=now_iso(),
+    )
+
+
+async def load_persisted_state(svc: Services) -> None:
+    """Register the active provider, then restore user roots and tool overrides from app_settings."""
+    base_url = getattr(svc.provider, "base_url", None)
+    await svc.db.execute(
+        "INSERT INTO ai_providers(id, name, provider_type, base_url, is_local, is_enabled, requires_cloud_consent,"
+        " updated_at) VALUES (?,?,?,?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET base_url = excluded.base_url,"
+        " updated_at = excluded.updated_at",
+        (
+            svc.provider.provider_id,
+            svc.provider.provider_id,
+            svc.provider.provider_type,
+            base_url,
+            int(svc.provider.is_local),
+            int(not svc.provider.is_local),
+            now_iso(),
+        ),
+    )
+    roots = await svc.models.get_setting("security.approved_fs_roots", None)
+    if roots:
+        merged = [*svc.settings.approved_fs_roots, *(Path(r) for r in roots)]
+        svc.path_guard.set_roots(merged)
+    overrides = await svc.models.get_setting("security.tool_overrides", {}) or {}
+    svc.executor.overrides.force_approval = set(overrides.get("force_approval", []))
+    svc.executor.overrides.disabled = set(overrides.get("disabled", []))
+
+
+def create_app(
+    settings: Settings, token: str, *, services: Services | None = None, start_background: bool = True
+) -> FastAPI:
+    svc = services or build_services(settings)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await load_persisted_state(svc)
+        if start_background:
+            await svc.monitor.start()
+        await svc.audit.record(
+            correlation_id=new_id(),
+            actor="system",
+            event_type="app.started",
+            risk_tier="low",
+            outcome="allowed",
+            details={"version": __version__},
+        )
+        svc.ready = True
+        try:
+            yield
+        finally:
+            svc.ready = False
+            await svc.estop.cancel_inflight()
+            await svc.monitor.stop()
+            if isinstance(svc.provider, OllamaProvider):
+                await svc.provider.aclose()
+            svc.db.close()
+
+    app = FastAPI(
+        title="JARVIS AI Local API",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/api/docs" if settings.dev_mode else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if settings.dev_mode else None,
+    )
+    app.state.svc = svc
+    app.state.token = token
+
+    @app.exception_handler(JarvisError)
+    async def _jarvis_error(request: Request, exc: JarvisError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status,
+            content={
+                "code": exc.code,
+                "message": exc.message,
+                "correlation_id": new_id(),
+                "recoverable": exc.recoverable,
+                "details": exc.details,
+            },
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = json.loads(json.dumps(exc.errors(), default=str))
+        return JSONResponse(
+            status_code=422,
+            content={
+                "code": "ERR_VAL_INVALID_INPUT",
+                "message": "Request failed validation.",
+                "correlation_id": new_id(),
+                "recoverable": True,
+                "details": {"errors": errors},
+            },
+        )
+
+    from jarvis.api.routes import ai, chat, desktop, security, system, tools, ws
+
+    for module in (system, chat, ai, desktop, security, tools):
+        app.include_router(module.router, prefix="/api/v1")
+    app.include_router(ws.router)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.allowed_origins),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["authorization", "content-type"],
+    )
+    app.add_middleware(
+        SecurityMiddleware,
+        token=token,
+        allowed_origins=settings.allowed_origins,
+        max_body=settings.max_body_bytes,
+        rate_per_min=settings.mutating_rate_per_min,
+    )
+    return app
+
+
+def svc_of(request: Any) -> Services:
+    return request.app.state.svc  # type: ignore[no-any-return]

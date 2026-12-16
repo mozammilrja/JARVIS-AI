@@ -1,0 +1,14 @@
+---
+description: Global project instructions, documentation source of truth, and workflow rules for JARVIS AI
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# JARVIS AI — Global Project Rules
+
+- **Product Identity:** JARVIS AI is a local-first, single-user AI desktop assistant targeting Ubuntu 24.04 LTS (GNOME, Wayland/X11) with future Windows/macOS support.
+- **Source of Truth:** Always check `docs/` before adding features, APIs, database tables, or screens. Keep `docs/16-validation/REQUIREMENTS-TRACEABILITY.md` and `docs/14-roadmap/IMPLEMENTATION-TRACKER.md` synchronized.
+- **Monorepo Discipline:** Respect Turborepo workspace boundaries (`apps/desktop`, `apps/backend`, `packages/*`). Do not duplicate types across frontend and backend; derive TS schemas from `docs/07-api/OPENAPI.yaml`.
+- **Local-First & Privacy:** Core AI, voice, memory, and automation must work offline using local SQLite (WAL + `sqlite-vec`), Ollama, and local audio models. Cloud AI is strictly optional and consent-gated.
+- **Status Hygiene:** Never mark a requirement or task as `IMPLEMENTED`, `TESTED`, or `VERIFIED` without working code and passing test output.
+- **Documentation Validation:** Run `python3 scripts/validate-docs.py` after any documentation or schema edit.

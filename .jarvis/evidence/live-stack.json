@@ -1,0 +1,72 @@
+{
+ "port": 38047,
+ "backend_ready_s": 0.49,
+ "ready": {
+  "database": {
+   "path": "/tmp/jarvis-live-73rm9i66/jarvis.db",
+   "vector_search": true
+  },
+  "ai": {
+   "provider": "ollama-local",
+   "online": true,
+   "version": "0.40.22",
+   "loaded_models": []
+  },
+  "tools_registered": 13,
+  "keyring_available": true
+ },
+ "platform_caps": {
+  "session.wayland": true,
+  "session.x11": false,
+  "apps.discover": true,
+  "apps.launch": true,
+  "apps.close": false,
+  "window.manage": false,
+  "notify": true,
+  "audio.volume": true,
+  "display.brightness": true,
+  "power.actions": true,
+  "portal.dbus": true
+ },
+ "unauthenticated_status": 401,
+ "apps_discovered": 49,
+ "volume_read": {
+  "percent": 40,
+  "muted": true
+ },
+ "read_outside_root": "ERR_SEC_PATH_OUTSIDE_ROOT",
+ "model_recommendation": {
+  "chat_model": "qwen2.5:1.5b",
+  "embedding_model": "nomic-embed-text:latest",
+  "budget_mb": 1875,
+  "available_ram_mb": 3751,
+  "vram_mb": null,
+  "installed": [
+   "nomic-embed-text:latest",
+   "qwen2.5:1.5b",
+   "qwen2.5:3b"
+  ],
+  "provider_online": true
+ },
+ "chat_final": {
+  "conversation_id": "01a27d7e-c573-72d6-8cb3-3030be5fadc7",
+  "message_id": "01a27d7e-c5b6-7573-859c-d6c7633c4e82",
+  "status": "completed",
+  "prompt_tokens": 2947,
+  "completion_tokens": 266,
+  "latency_ms": 12485,
+  "model": "qwen2.5:1.5b"
+ },
+ "chat_tools_called": [
+  "system.get_metrics"
+ ],
+ "chat_first_delta_s": 7.88,
+ "chat_answer": "Your system is using approximately 75% of your RAM, which is currently being used as follows:\n\n- RAM Used: 11156.0 MB\n- RAM Total: 14870.7 MB\n- RAM Percentage: 75%\n\nAlso, here\u2019s an overview of your system's performance:\n\n- CPU Usage: 12.5%\n- CPU Count: 12\n- Load Average: 0.77 (over 2 hours), 1.05 (over 1 hour), 1.2 (over 5 minutes)\n- Swap Usage: 4095.7 MB (67.5% of 4 GB)\n- Disk Usage: 51.3% of 100",
+ "audit_chain": {
+  "valid": true,
+  "checked": 5,
+  "broken_at_seq": null
+ },
+ "backend_rss_mb": 87.2,
+ "exit_code": -15
+}

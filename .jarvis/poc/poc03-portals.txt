@@ -1,0 +1,29 @@
+# xdg-desktop-portal interface versions
+Screenshot       (<uint32 2>,)
+ScreenCast       (<uint32 5>,)
+RemoteDesktop    (<uint32 2>,)
+GlobalShortcuts  (<uint32 1>,)
+Notification     (<uint32 1>,)
+Settings         (<uint32 2>,)
+OpenURI          (<uint32 5>,)
+Background       (<uint32 2>,)
+# ScreenCast AvailableSourceTypes
+(<uint32 7>,)
+# RemoteDesktop AvailableDeviceTypes
+(<uint32 7>,)
+# AT-SPI bus
+('unix:path=/run/user/1000/at-spi/bus,guid=716abce57f7c5cf3bdeac0696b210eeb',)
+# Active window via Shell.Eval (expected denied on GNOME 41+)
+(false, '')
+# xdotool/wmctrl presence
+xdotool          MISSING
+wmctrl           MISSING
+ydotool          MISSING
+gnome-screenshot MISSING
+notify-send      /usr/bin/notify-send
+brightnessctl    MISSING
+wpctl            /usr/bin/wpctl
+pactl            MISSING
+xdg-open         /usr/bin/xdg-open
+gtk-launch       /usr/bin/gtk-launch
+busctl           /usr/bin/busctl

@@ -1,0 +1,14 @@
+---
+description: Testing standards, coverage gates, and evaluation requirements across frontend, backend, Rust, and AI
+globs: ["**/*.test.*", "**/*.spec.*", "**/tests/**", "docs/12-testing/**"]
+alwaysApply: false
+---
+
+# Testing & Quality Rules
+
+- **Frontend Tests:** Unit & component tests with Vitest + React Testing Library; desktop E2E flows with Playwright (`docs/12-testing/E2E-TEST-PLAN.md`).
+- **Backend Tests:** Unit & async API tests with Pytest + HTTPX against isolated temporary SQLite databases (`docs/12-testing/UNIT-TEST-PLAN.md`, `INTEGRATION-TEST-PLAN.md`).
+- **Rust Tests:** `cargo test` for Tauri commands, keyring wrappers, and IPC validation.
+- **Security Tests:** Mandatory adversarial tests for command injection, path traversal, symlink escape, prompt injection escalation, and approval bypass (`docs/12-testing/SECURITY-TEST-PLAN.md`).
+- **AI & Voice Evaluation:** Benchmark deterministic tool-calling accuracy, RAG retrieval recall, and voice WER/latency using reproducible local fixtures (`docs/12-testing/AI-EVALUATION-PLAN.md`, `VOICE-TEST-PLAN.md`).
+- **Integrity:** Never relax assertions, mock away security checks in integration tests, or report unrun tests as passing.

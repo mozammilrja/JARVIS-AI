@@ -1,0 +1,14 @@
+---
+description: Python, FastAPI, Pydantic, AsyncIO, SQLite, and AI backend conventions
+globs: ["apps/backend/**/*.py", "scripts/**/*.py"]
+alwaysApply: false
+---
+
+# Backend Rules (Python + FastAPI + SQLite)
+
+- **Python & Typing:** Python 3.12+, full type hints on all functions, Pydantic v2 models for request/response/tool schemas. Format and lint with `ruff`.
+- **AsyncIO Discipline:** Never block the FastAPI event loop with synchronous CPU-heavy inference, file indexing, or subprocess waits. Offload blocking work to bounded worker executors (`docs/02-architecture/CONCURRENCY-MODEL.md`).
+- **Database Access:** Use SQLite in WAL mode with parameterized queries only (`?` bindings). Never interpolate strings into SQL. Register vector indexes via `sqlite-vec`. All schema changes require versioned migrations (`docs/06-database/MIGRATION-STRATEGY.md`).
+- **Tool & Agent Architecture:** Implement agents as a shared orchestration engine with specialized tool groups (`docs/03-ai/AGENT-ARCHITECTURE.md`), never as independent heavyweight LLM processes.
+- **Resource Control:** Load heavy AI/voice models on demand and unload after configurable idle timeout (`PERF-008`). Bound all worker queues.
+- **API & Errors:** Conform strictly to `docs/07-api/OPENAPI.yaml` and `docs/07-api/API-ERROR-CATALOG.md`. Bind HTTP/WS listeners exclusively to `127.0.0.1` with session authentication.

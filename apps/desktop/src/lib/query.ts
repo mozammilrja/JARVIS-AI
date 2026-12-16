@@ -1,0 +1,30 @@
+import { QueryClient } from "@tanstack/react-query";
+import { ApiRequestError } from "./api-client";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 10_000,
+      retry: (count, err) => !(err instanceof ApiRequestError && err.status >= 400 && err.status < 500) && count < 2,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+export const keys = {
+  ready: ["ready"] as const,
+  conversations: (q?: string) => ["conversations", q ?? ""] as const,
+  conversation: (id: string) => ["conversation", id] as const,
+  approvals: (status?: string) => ["approvals", status ?? "all"] as const,
+  audit: ["audit"] as const,
+  auditVerify: ["audit", "verify"] as const,
+  metrics: (history: number) => ["metrics", history] as const,
+  processes: (sort: string) => ["processes", sort] as const,
+  alerts: ["alerts"] as const,
+  apps: ["apps"] as const,
+  tools: ["tools"] as const,
+  models: ["models"] as const,
+  usage: ["usage"] as const,
+  settings: ["settings"] as const,
+  roots: ["fs-roots"] as const,
+};

@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@jarvis/ui/tokens.css";
+@source "../../../packages/ui/src";
+
+html, body, #root { height: 100%; }
+body { font-family: var(--font-sans); }
+::selection { background: color-mix(in srgb, var(--accent-cyan) 35%, transparent); }

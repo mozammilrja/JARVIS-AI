@@ -1,0 +1,17 @@
+---
+description: React, TypeScript, Tailwind CSS, shadcn/ui, ReUI, and Tauri frontend conventions
+globs: ["apps/desktop/src/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}", "packages/shared-types/**/*.ts"]
+alwaysApply: false
+---
+
+# Frontend Rules (React + TypeScript + Tauri)
+
+- **TypeScript:** Strict mode mandatory (`noImplicitAny`, `strictNullChecks`). Never use `any`; use `unknown` with Zod runtime validation.
+- **UI Design System:** Use Tailwind CSS + `shadcn/ui` + `ReUI` + `Lucide Icons` + `Motion`. Follow `docs/08-ui-ux/DESIGN-SYSTEM.md` (dark-first theme, cyan/blue accents, minimal visual noise). Avoid custom CSS stylesheets or duplicated UI primitives.
+- **State Management:**
+  - Server/API state: `@tanstack/react-query`
+  - Client/UI ephemeral state: `zustand`
+  - Forms & validation: `react-hook-form` + `zod`
+- **Desktop UX:** Support keyboard-first navigation, command palette (`Ctrl+K`), resizable panels, and explicit loading, empty, error, and permission-denied states on every screen (`docs/08-ui-ux/SCREEN-INVENTORY.md`).
+- **Security:** Never embed API keys, invoke raw shell commands, or bypass Tauri capability permissions.
+- **Performance:** Lazy-load route bundles, virtualize long logs/lists, and keep UI interaction latency under 100 ms.

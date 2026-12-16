@@ -1,0 +1,16 @@
+---
+description: Mandatory security, sandboxing, approval engine, and privacy policies
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Security & Privacy Policies (Mandatory)
+
+- **Least Privilege:** Never run JARVIS AI as `root`. Drop unnecessary capabilities.
+- **Typed Tool Execution (`ADR-006`):** No raw shell access for LLMs. Every computer action passes through `ToolRegistry`, Pydantic schema validation, `PolicyEngine`, and `ApprovalEngine`.
+- **Approval Gates:** Require explicit user confirmation for `High` and `Critical` risk actions: file deletion/overwrite outside scratch, privileged commands, power actions, sending emails/messages, or sending sensitive local data to cloud LLMs.
+- **Filesystem & Path Safety:** Validate paths against approved roots, canonicalize via `realpath`, and block unsafe symlink escapes.
+- **Wayland & OS Consent:** Respect XDG Desktop Portal screen-capture/remote-desktop permissions. Never implement stealth recording, hidden microphone capture, or portal bypasses.
+- **Secrets & Logs:** Store credentials in the OS keyring (`libsecret` / `SecretStorage`). Scrub tokens, passwords, and sensitive paths from all logs and audit trails.
+- **Prompt Injection Defense:** Isolate untrusted content (web pages, RSS, PDFs, emails, tool outputs) from system instructions; untrusted content can never escalate permissions.
+- **Emergency Stop:** Maintain a globally accessible Emergency Stop (`Ctrl+Shift+Escape` / UI button) that immediately halts active workflows, tool runs, and audio capture (`docs/09-security/EMERGENCY-STOP.md`).

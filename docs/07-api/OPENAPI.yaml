@@ -1,0 +1,407 @@
+openapi: 3.1.0
+info:
+  title: JARVIS AI Local Control API
+  version: 1.0.0
+  description: >
+    Local-first desktop assistant REST API bound strictly to 127.0.0.1 with
+    per-boot bearer token authentication.
+servers:
+  - url: http://127.0.0.1:8765
+    description: Local FastAPI sidecar (ephemeral port in production)
+security:
+  - BearerAuth: []
+paths:
+  /api/v1/health:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service alive
+  /api/v1/ready:
+    get:
+      summary: Subsystem readiness check
+      responses:
+        "200":
+          description: Readiness matrix
+  /api/v1/settings:
+    get:
+      summary: Get application settings
+      responses:
+        "200":
+          description: Settings map
+    patch:
+      summary: Update application settings
+      responses:
+        "200":
+          description: Updated settings
+  /api/v1/conversations:
+    get:
+      summary: List or search conversations
+      responses:
+        "200":
+          description: Paginated conversations
+    post:
+      summary: Create conversation
+      responses:
+        "201":
+          description: Created conversation
+  /api/v1/conversations/{conversation_id}:
+    get:
+      summary: Get conversation and messages
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conversation detail
+    patch:
+      summary: Update conversation metadata
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated conversation
+    delete:
+      summary: Delete conversation
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+  /api/v1/conversations/{conversation_id}/messages:
+    post:
+      summary: Submit prompt and initiate streaming turn
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: Turn accepted for WS streaming
+  /api/v1/conversations/{conversation_id}/cancel:
+    post:
+      summary: Cancel active turn
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cancelled
+  /api/v1/ai/providers:
+    get:
+      summary: List configured AI providers
+      responses:
+        "200":
+          description: Provider list
+  /api/v1/ai/providers/{provider_id}:
+    put:
+      summary: Update provider config
+      parameters:
+        - name: provider_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Provider updated
+  /api/v1/ai/models:
+    get:
+      summary: List configured and discovered models
+      responses:
+        "200":
+          description: Model registry
+  /api/v1/ai/usage:
+    get:
+      summary: Get AI usage metrics
+      responses:
+        "200":
+          description: Usage aggregates
+  /api/v1/voice/status:
+    get:
+      summary: Get voice pipeline and audio device status
+      responses:
+        "200":
+          description: Voice status
+  /api/v1/voice/control:
+    post:
+      summary: Control voice listening, PTT, or TTS stop
+      responses:
+        "200":
+          description: Voice control applied
+  /api/v1/voice/profiles:
+    get:
+      summary: List TTS voice profiles
+      responses:
+        "200":
+          description: Voice profiles
+    post:
+      summary: Create or update TTS voice profile
+      responses:
+        "201":
+          description: Voice profile saved
+  /api/v1/vision/capture:
+    post:
+      summary: Trigger portal screenshot and OCR/vision analysis
+      responses:
+        "200":
+          description: Capture and analysis result
+  /api/v1/vision/captures:
+    get:
+      summary: List screen capture history
+      responses:
+        "200":
+          description: Screen captures
+  /api/v1/vision/captures/{capture_id}:
+    delete:
+      summary: Delete a screen capture
+      parameters:
+        - name: capture_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Capture deleted
+  /api/v1/desktop/apps:
+    get:
+      summary: List discovered and approved desktop applications
+      responses:
+        "200":
+          description: Application registry
+  /api/v1/desktop/apps/{app_id}:
+    patch:
+      summary: Update app allowlist or vision exclusion
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: App updated
+  /api/v1/memories:
+    get:
+      summary: List memories
+      responses:
+        "200":
+          description: Memory list
+  /api/v1/memories/search:
+    post:
+      summary: Hybrid vector and full-text memory search
+      responses:
+        "200":
+          description: Ranked retrieval results
+  /api/v1/memories/{memory_id}:
+    patch:
+      summary: Edit or pin memory
+      parameters:
+        - name: memory_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Memory updated
+    delete:
+      summary: Delete memory and vector embedding
+      parameters:
+        - name: memory_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Memory deleted
+  /api/v1/knowledge/index:
+    post:
+      summary: Queue incremental document indexing
+      responses:
+        "202":
+          description: Indexing queued
+  /api/v1/memory/backup:
+    post:
+      summary: Create local snapshot backup
+      responses:
+        "201":
+          description: Backup created
+  /api/v1/developer/workspaces:
+    get:
+      summary: List approved developer workspaces
+      responses:
+        "200":
+          description: Workspaces
+    post:
+      summary: Register approved developer workspace
+      responses:
+        "201":
+          description: Workspace registered
+  /api/v1/developer/adapters:
+    get:
+      summary: List developer tool adapters and capabilities
+      responses:
+        "200":
+          description: Dev tool adapters
+  /api/v1/developer/docker/containers:
+    get:
+      summary: List local Docker containers
+      responses:
+        "200":
+          description: Docker containers
+  /api/v1/system/metrics:
+    get:
+      summary: Get live and historical system metrics
+      responses:
+        "200":
+          description: System telemetry
+  /api/v1/system/alerts:
+    get:
+      summary: List system alerts
+      responses:
+        "200":
+          description: Alerts list
+  /api/v1/workflows:
+    get:
+      summary: List automation workflows
+      responses:
+        "200":
+          description: Workflows list
+    post:
+      summary: Create automation workflow
+      responses:
+        "201":
+          description: Workflow created
+  /api/v1/workflows/{workflow_id}/run:
+    post:
+      summary: Trigger workflow execution
+      parameters:
+        - name: workflow_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: Workflow run started
+  /api/v1/workflows/runs/{run_id}:
+    get:
+      summary: Get workflow run status and step trace
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Workflow run detail
+  /api/v1/intel/items:
+    get:
+      summary: Query technology intelligence feed items
+      responses:
+        "200":
+          description: Intel items
+  /api/v1/intel/sync:
+    post:
+      summary: Trigger source refresh and briefing compilation
+      responses:
+        "202":
+          description: Sync triggered
+  /api/v1/productivity/tasks:
+    get:
+      summary: List tasks and reminders
+      responses:
+        "200":
+          description: Tasks list
+    post:
+      summary: Create task or reminder
+      responses:
+        "201":
+          description: Task created
+  /api/v1/productivity/notes:
+    get:
+      summary: List or search notes
+      responses:
+        "200":
+          description: Notes list
+  /api/v1/approvals:
+    get:
+      summary: List approval requests
+      responses:
+        "200":
+          description: Approval queue
+  /api/v1/approvals/{approval_id}/decision:
+    post:
+      summary: Submit approval or rejection decision
+      parameters:
+        - name: approval_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Decision recorded
+  /api/v1/audit:
+    get:
+      summary: Query audit logs
+      responses:
+        "200":
+          description: Audit log entries
+  /api/v1/security/emergency-stop:
+    post:
+      summary: Trigger global emergency stop
+      responses:
+        "200":
+          description: Emergency stop activated
+  /api/v1/plugins:
+    get:
+      summary: List plugins and MCP servers
+      responses:
+        "200":
+          description: Plugins and MCP servers
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required:
+        - code
+        - message
+        - correlation_id
+        - recoverable
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        correlation_id:
+          type: string
+        recoverable:
+          type: boolean
+        details:
+          type: object

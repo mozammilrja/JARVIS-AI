@@ -1,0 +1,53 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useEffect, type ReactNode } from "react";
+import { api } from "../lib/api-client";
+import { keys, queryClient } from "../lib/query";
+import { eventSocket } from "../lib/ws-client";
+import { useLive } from "../stores/live";
+import type { EmergencyStopStatus } from "@jarvis/shared-types";
+
+/** Bridges WebSocket events into Zustand (streams/telemetry) and TanStack Query invalidation. */
+function EventBridge() {
+  const handle = useLive((s) => s.handle);
+  const setWsStatus = useLive((s) => s.setWsStatus);
+  const setEstop = useLive((s) => s.setEstop);
+
+  useEffect(() => {
+    const offStatus = eventSocket.onStatus((st) => {
+      setWsStatus(st);
+      if (st === "open") void api<EmergencyStopStatus>("/security/emergency-stop").then(setEstop).catch(() => undefined);
+    });
+    const off = eventSocket.subscribe((e) => {
+      handle(e);
+      const cid = (e.payload as { conversation_id?: string }).conversation_id;
+      if (e.topic.startsWith("chat.stream.") && e.topic !== "chat.stream.delta" && cid) {
+        void queryClient.invalidateQueries({ queryKey: keys.conversation(cid) });
+        void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      }
+      if (e.topic.startsWith("chat.tool.") && cid) {
+        void queryClient.invalidateQueries({ queryKey: keys.conversation(cid) });
+      }
+      if (e.topic.startsWith("approval.") || e.topic.startsWith("security.")) {
+        void queryClient.invalidateQueries({ queryKey: ["approvals"] });
+        void queryClient.invalidateQueries({ queryKey: keys.audit });
+      }
+      if (e.topic === "system.alert.triggered") void queryClient.invalidateQueries({ queryKey: keys.alerts });
+    });
+    void eventSocket.connect();
+    return () => {
+      off();
+      offStatus();
+      eventSocket.disconnect();
+    };
+  }, [handle, setWsStatus, setEstop]);
+  return null;
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <EventBridge />
+      {children}
+    </QueryClientProvider>
+  );
+}

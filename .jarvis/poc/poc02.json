@@ -1,0 +1,25 @@
+{
+ "python": "3.14.4",
+ "sqlite": "3.46.1",
+ "vec_version": null,
+ "results": [
+  {
+   "n": 10000,
+   "insert_s": 0.18,
+   "hybrid_p50_ms": 7.48,
+   "hybrid_max_ms": 8.64,
+   "numpy_fallback_ms": 3.86,
+   "hindi_fts_hits": 4995,
+   "journal": "wal"
+  },
+  {
+   "n": 100000,
+   "insert_s": 1.76,
+   "hybrid_p50_ms": 71.83,
+   "hybrid_max_ms": 75.91,
+   "numpy_fallback_ms": 14.45,
+   "hindi_fts_hits": 50059,
+   "journal": "wal"
+  }
+ ]
+}

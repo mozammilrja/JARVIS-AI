@@ -1,0 +1,15 @@
+---
+description: System architecture boundaries, cross-platform abstractions, and ADR compliance
+globs: ["docs/02-architecture/**", "apps/**/*", "packages/**/*"]
+alwaysApply: false
+---
+
+# Architecture Boundaries
+
+- **Modular Monolith (`ADR-005`):** Keep domain modules (`ai`, `voice`, `vision`, `desktop`, `memory`, `developer`, `automation`, `intelligence`, `security`) decoupled via explicit internal interfaces and the structured internal Event Bus (`docs/02-architecture/EVENT-DRIVEN-ARCHITECTURE.md`).
+- **Provider Independence:**
+  - LLM calls must go through `LLMProviderAdapter` (`Ollama`, `OpenAI`, `Anthropic`, `Gemini`).
+  - Developer tool calls must go through `DevToolAdapter` with capability detection and safe fallbacks (`docs/05-developer/DEVELOPER-AGENT.md`).
+  - OS desktop control must go through `PlatformDesktopAdapter` (Linux Wayland/X11 implementations behind cross-platform interfaces per `ADR-007`).
+- **No Unapproved Microservices:** Do not split the backend into Dockerized microservices or require external message brokers/databases for core local execution.
+- **Event Streaming:** Use FastAPI WebSockets for bidirectional real-time chat tokens, voice audio/status events, system telemetry, and approval prompts (`docs/07-api/WEBSOCKET-SPECIFICATION.md`).

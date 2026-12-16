@@ -1,0 +1,24 @@
+[
+ {
+  "model": "qwen2.5:1.5b",
+  "cold_load_s": 7.43,
+  "ttft_ms_median": 219,
+  "tokens_per_s_median": 56.5,
+  "tool_call_valid": "5/5",
+  "tool_call_correct": "5/5",
+  "loaded_size_mb": 1115,
+  "vram_mb": 1115,
+  "unload_s": 0.0
+ },
+ {
+  "model": "qwen2.5:3b",
+  "cold_load_s": 2.55,
+  "ttft_ms_median": 137,
+  "tokens_per_s_median": 30.0,
+  "tool_call_valid": "5/5",
+  "tool_call_correct": "5/5",
+  "loaded_size_mb": 2063,
+  "vram_mb": 2063,
+  "unload_s": 0.0
+ }
+]

@@ -1,0 +1,337 @@
+# Implementation Tracker — JARVIS AI
+
+**Version:** 1.0.0 | **Status:** Approved Baseline (Implementation: `NOT_STARTED`)  
+**Active Phase:** Phase 0 — Technical POC (not yet started) | **Last Updated:** Documentation baseline (no implementation activity recorded)
+
+---
+
+## 1. Objective
+
+Authoritative live status of every phase, module and task in the JARVIS AI roadmap. Coding agents and humans MUST read this file before starting work ([CLAUDE.md](../../CLAUDE.md) §5, [AGENTS.md](../../AGENTS.md) §5) and MUST update it in the same change that alters a task's state.
+
+## 2. Status Definitions
+
+Only these six statuses are valid. Any other value is a validation failure.
+
+| Status | Meaning | Required Evidence to Enter |
+| :--- | :--- | :--- |
+| `NOT_STARTED` | No work begun. | — (default) |
+| `IN_PROGRESS` | Work actively under way on a branch. | Phase entry criteria met; owner and branch recorded in Notes. |
+| `BLOCKED` | Cannot progress. | Blocking task/requirement/POC ID and reason recorded in Notes. |
+| `IMPLEMENTED` | Code complete and merged behind passing lint/typecheck. | Merge commit/PR reference. |
+| `TESTED` | Unit/integration/security tests for linked requirements pass in CI with no skipped assertions. | CI run reference; tests mapped to requirement IDs. |
+| `VERIFIED` | Definition of Done satisfied (see §3). | Acceptance criteria evidence, traceability row updated, reviewer sign-off. |
+
+```mermaid
+stateDiagram-v2
+    [*] --> NOT_STARTED
+    NOT_STARTED --> IN_PROGRESS
+    IN_PROGRESS --> BLOCKED
+    BLOCKED --> IN_PROGRESS
+    IN_PROGRESS --> IMPLEMENTED
+    IMPLEMENTED --> TESTED
+    TESTED --> VERIFIED
+    IMPLEMENTED --> IN_PROGRESS: defect found
+    TESTED --> IN_PROGRESS: regression
+    VERIFIED --> IN_PROGRESS: reopened (regression)
+```
+
+## 3. Update Rules (Definition of Done)
+
+Derived from [CLAUDE.md](../../CLAUDE.md) §8 and [AGENTS.md](../../AGENTS.md) §5–§6:
+
+1. **Forward order only:** `IMPLEMENTED` → `TESTED` → `VERIFIED`; never skip a state. Regressions move a task back to `IN_PROGRESS`.
+2. **`VERIFIED` requires all of:** code satisfies every linked requirement ID and its acceptance criteria ([ACCEPTANCE-CRITERIA.md](../01-product/ACCEPTANCE-CRITERIA.md)); security policies in [PERMISSION-MATRIX.md](../09-security/PERMISSION-MATRIX.md) and error handling are enforced; automated tests pass with no skipped assertions; lint, typecheck and `python3 scripts/validate-docs.py` pass.
+3. **No fabrication:** Never record a status, benchmark or test result that was not produced by real execution. Hardware-dependent results cite the tier and session type.
+4. **Same-change updates:** A status change is committed together with the code/tests that justify it, and with the matching row in [REQUIREMENTS-TRACEABILITY.md](../16-validation/REQUIREMENTS-TRACEABILITY.md).
+5. **Phase gating:** No task in a phase may leave `NOT_STARTED` until every predecessor phase in [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) §3 is `VERIFIED` (Phase 0 gates resolved first per CLAUDE.md §5).
+6. **Roll-up:** A module/phase status equals the *least advanced* status of its tasks, except that any `BLOCKED` task makes the module/phase `BLOCKED`. A phase becomes `VERIFIED` only after its exit gate (`GATE-PNN`) is signed off.
+7. **Requirement status:** A requirement is `VERIFIED` only when every task listing it is `VERIFIED` and its owning phase gate has passed.
+8. **Notes discipline:** `BLOCKED` rows must name the blocker; `IN_PROGRESS` rows should name owner/branch; evidence links go in Notes.
+
+## 4. Overall Progress
+
+| Metric | Value |
+| :--- | :--- |
+| Phases `VERIFIED` | 0 / 11 |
+| Tasks `VERIFIED` | 0 / 167 |
+| Requirements `VERIFIED` | 0 / 178 |
+| POC gates resolved | 0 / 7 |
+| Application source code present | No (`apps/`, `packages/`, `scripts/` not yet created) |
+
+## 5. Phase Status
+
+| Phase | Plan | Tasks | Status | Gate | Gate Evidence | Notes |
+| :---: | :--- | :---: | :--- | :--- | :--- | :--- |
+| 0 | [PHASE-00-POC.md](PHASE-00-POC.md) | 12 | `NOT_STARTED` | `GATE-P00` | — | Next to start |
+| 1 | [PHASE-01-FOUNDATION.md](PHASE-01-FOUNDATION.md) | 22 | `NOT_STARTED` | `GATE-P01` | — | Waits on P0 |
+| 2 | [PHASE-02-AI-CORE.md](PHASE-02-AI-CORE.md) | 15 | `NOT_STARTED` | `GATE-P02` | — | Waits on P1 |
+| 3 | [PHASE-03-VOICE.md](PHASE-03-VOICE.md) | 13 | `NOT_STARTED` | `GATE-P03` | — | Waits on P2 |
+| 4 | [PHASE-04-DESKTOP-SYSTEM.md](PHASE-04-DESKTOP-SYSTEM.md) | 19 | `NOT_STARTED` | `GATE-P04` | — | Waits on P1, P2 |
+| 5 | [PHASE-05-MEMORY-RAG.md](PHASE-05-MEMORY-RAG.md) | 15 | `NOT_STARTED` | `GATE-P05` | — | Waits on P2 |
+| 6 | [PHASE-06-VISION.md](PHASE-06-VISION.md) | 11 | `NOT_STARTED` | `GATE-P06` | — | Waits on P4, P5 |
+| 7 | [PHASE-07-DEVELOPER-MCP.md](PHASE-07-DEVELOPER-MCP.md) | 17 | `NOT_STARTED` | `GATE-P07` | — | Waits on P4, P5 |
+| 8 | [PHASE-08-AUTOMATION-PLUGINS.md](PHASE-08-AUTOMATION-PLUGINS.md) | 15 | `NOT_STARTED` | `GATE-P08` | — | Waits on P2, P4, P7 |
+| 9 | [PHASE-09-INTELLIGENCE-PRODUCTIVITY.md](PHASE-09-INTELLIGENCE-PRODUCTIVITY.md) | 16 | `NOT_STARTED` | `GATE-P09` | — | Waits on P5, P8 |
+| 10 | [PHASE-10-HARDENING-RELEASE.md](PHASE-10-HARDENING-RELEASE.md) | 12 | `NOT_STARTED` | `GATE-P10` | — | Waits on P1, P2, P3, P4, P5, P6, P7, P8, P9 |
+
+## 6. Module Status
+
+| Module | Phases | Tasks | Status | Notes |
+| :--- | :--- | :---: | :--- | :--- |
+| `ai` | 2 | 12 | `NOT_STARTED` | — |
+| `api` | 1 | 3 | `NOT_STARTED` | — |
+| `automation` | 8 | 11 | `NOT_STARTED` | — |
+| `backend-core` | 1 | 1 | `NOT_STARTED` | — |
+| `database` | 1, 5 | 2 | `NOT_STARTED` | — |
+| `desktop` | 4 | 11 | `NOT_STARTED` | — |
+| `developer` | 7 | 14 | `NOT_STARTED` | — |
+| `frontend` | 1, 2, 3, 4, 5, 6, 7, 8, 9 | 14 | `NOT_STARTED` | — |
+| `infra` | 1 | 2 | `NOT_STARTED` | — |
+| `intelligence` | 9 | 7 | `NOT_STARTED` | — |
+| `memory` | 5 | 11 | `NOT_STARTED` | — |
+| `performance` | 10 | 2 | `NOT_STARTED` | — |
+| `plugins` | 7, 8, 10 | 6 | `NOT_STARTED` | — |
+| `poc` | 0 | 12 | `NOT_STARTED` | — |
+| `productivity` | 9 | 7 | `NOT_STARTED` | — |
+| `release` | 10 | 5 | `NOT_STARTED` | — |
+| `security` | 1, 2, 5, 6 | 9 | `NOT_STARTED` | — |
+| `system` | 4 | 4 | `NOT_STARTED` | — |
+| `tauri` | 1, 4 | 4 | `NOT_STARTED` | — |
+| `testing` | 1, 2, 3, 4, 5, 10 | 10 | `NOT_STARTED` | — |
+| `vision` | 6 | 9 | `NOT_STARTED` | — |
+| `voice` | 3 | 11 | `NOT_STARTED` | — |
+
+## 7. Task Status
+
+### 7.1 Phase 0 — Technical Proof of Concept (POC)
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P00-T001` | Provision reference hardware matrix (Tier 1 CPU-only, Tier 2 GPU) with GNOME 46 Wayland + X11 sessions; … | `poc` | — (enabling) | `NOT_STARTED` | — |
+| `P00-T002` | `POC-01a` Tauri 2 transparent, frameless, always-on-top orb window on Wayland & X11; test NVIDIA … | `poc` | `UI-002` | `NOT_STARTED` | — |
+| `P00-T003` | `POC-01b` Tauri spawns a minimal FastAPI sidecar on a random `127.0.0.1` port with per-boot token and … | `poc` | `SEC-008`, `PERF-001`, `PERF-002` | `NOT_STARTED` | — |
+| `P00-T004` | `POC-02` Load `sqlite-vec` in system and `uv` Python 3.12; run WAL + FTS5 + `vec0` hybrid query on … | `poc` | `MEMORY-009`, `PERF-010` | `NOT_STARTED` | — |
+| `P00-T005` | `POC-03a` Probe `xdg-desktop-portal-gnome`: `Screenshot`, `ScreenCast` + `RestoreToken`, `RemoteDesktop`, … | `poc` | `DESKTOP-006`, `DESKTOP-013`, `VISION-009` | `NOT_STARTED` | — |
+| `P00-T006` | `POC-03b` Assess active-window metadata and AT-SPI2 tree access on Wayland vs X11 (feeds … | `poc` | `VISION-004`, `VISION-010` | `NOT_STARTED` | — |
+| `P00-T007` | `POC-04a` `openWakeWord` + `Silero VAD` on PipeWire capture; measure wake latency, idle CPU, false accepts … | `poc` | `VOICE-001`, `VOICE-009`, `PERF-006` | `NOT_STARTED` | — |
+| `P00-T008` | `POC-04b` `Faster Whisper` (`tiny`/`base`/`small`, `int8`) latency + EN/HI/Hinglish sample WER; `Piper` … | `poc` | `VOICE-005`, `VOICE-006`, `VOICE-008`, `VOICE-014` | `NOT_STARTED` | — |
+| `P00-T009` | `POC-05` Ollama `qwen2.5:3b`/`7b`, `llama3.1:8b`: time-to-first-token, tokens/s, tool-call JSON validity … | `poc` | `AI-006`, `AI-011`, `AI-015`, `PERF-008` | `NOT_STARTED` | — |
+| `P00-T010` | `POC-06` `libsecret` keyring read/write from Rust (Tauri command) and Python (`SecretStorage`); … | `poc` | `SEC-006` | `NOT_STARTED` | — |
+| `P00-T011` | `POC-07` Snapshot developer CLI capability probes (`claude`, `codex`, `agy`/`antigravity`, `cursor`, … | `poc` | `DEV-012`, `DEV-013` | `NOT_STARTED` | — |
+| `P00-T012` | Compile POC findings: per-gate Go / Go-with-fallback / No-Go, measured values, chosen fallbacks; raise … | `poc` | — (enabling) | `NOT_STARTED` | — |
+
+### 7.2 Phase 1 — Foundation, Security Core & Desktop Shell
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P01-T001` | Scaffold Turborepo + npm workspaces (`apps/desktop`, `apps/backend`, `packages/shared-types`, … | `infra` | `TEST-008` | `NOT_STARTED` | — |
+| `P01-T002` | Backend skeleton: FastAPI app factory, `ServiceContainer`, internal `EventBus`, structured JSON logging … | `backend-core` | `SEC-006`, `TEST-001` | `NOT_STARTED` | — |
+| `P01-T003` | Startup security guard: refuse `root`, bind `127.0.0.1` only, per-boot 256-bit session token, bearer auth … | `security` | `SEC-001`, `SEC-008`, `API-008` | `NOT_STARTED` | — |
+| `P01-T004` | SQLite WAL bootstrap, migration runner with pre-migration snapshot, core settings/security tables | `database` | `TEST-002` | `NOT_STARTED` | — |
+| `P01-T005` | REST `/api/v1/*` skeleton from `OPENAPI.yaml` with Pydantic v2 models and standard error envelope; … | `api` | `API-001`, `API-002`, `API-004`, `API-006` | `NOT_STARTED` | — |
+| `P01-T006` | Authenticated WebSocket `/ws/v1/events` with bounded backpressure queues and local rate limiting | `api` | `API-003`, `API-005`, `PERF-009` | `NOT_STARTED` | — |
+| `P01-T007` | Codegen pipeline: OpenAPI + WS schemas → `packages/shared-types` (Turborepo `codegen` task) | `api` | `API-002` | `NOT_STARTED` | — |
+| `P01-T008` | `ToolRegistry` with JSON-schema/Pydantic validation, `Low`/`Medium`/`High`/`Critical` risk tiers and … | `security` | `SEC-002`, `SEC-015` | `NOT_STARTED` | — |
+| `P01-T009` | `SafeExecutor` (`shell=False`, executable allowlist) and `PathGuard` (`realpath`, traversal and … | `security` | `SEC-003`, `SEC-004`, `SEC-009` | `NOT_STARTED` | — |
+| `P01-T010` | `ApprovalEngine`: request lifecycle, WS approval prompts, timeout/deny defaults, decision persistence | `security` | `SEC-005` | `NOT_STARTED` | — |
+| `P01-T011` | Tamper-evident (hash-chained) audit log for tool calls, approvals, auth failures, config changes | `security` | `SEC-012` | `NOT_STARTED` | — |
+| `P01-T012` | Keyring bridge: Tauri `#[tauri::command]` + backend access path; no secrets in SQLite/logs | `tauri` | `SEC-006` | `NOT_STARTED` | — |
+| `P01-T013` | Emergency Stop core: cancellation-token registry, `/api/v1/emergency-stop`, in-app `Ctrl+Shift+Escape`, … | `security` | `SEC-011`, `UI-011` | `NOT_STARTED` | — |
+| `P01-T014` | Tauri shell: sidecar spawn/supervision, parent-PID heartbeat, `/ready` wait, main window, typed Rust error … | `tauri` | `SEC-008` | `NOT_STARTED` | — |
+| `P01-T015` | Design system: Tailwind + shadcn/ui + ReUI tokens (verify Tailwind version), dark-first with light theme … | `frontend` | `UI-001`, `UI-010`, `UI-012` | `NOT_STARTED` | — |
+| `P01-T016` | App shell: lazy routes, resizable split panels, keyboard-first navigation, in-app Command Palette `SCR-088` | `frontend` | `UI-004`, `UI-005`, `UI-006`, `PERF-004` | `NOT_STARTED` | — |
+| `P01-T017` | Shared Loading/Empty/Error/Permission-Denied state components and WCAG 2.1 AA baseline (axe checks) | `frontend` | `UI-008`, `UI-009` | `NOT_STARTED` | — |
+| `P01-T018` | Onboarding Wizard `SCR-001`–`SCR-006` (hardware, portal, model, mic, workspace-root steps with probes … | `frontend` | `UI-007` | `NOT_STARTED` | — |
+| `P01-T019` | Security UI: Pending Approvals `SCR-078`, Approval Overlay `SCR-090`, Audit Log `SCR-079`, E-Stop HUD + … | `frontend` | `UI-011`, `SEC-005`, `SEC-012` | `NOT_STARTED` | — |
+| `P01-T020` | GitHub Actions (`ubuntu-24.04`): ESLint, Prettier, `tsc --noEmit`, Ruff, Clippy, Pytest, Vitest, `cargo … | `infra` | `TEST-008` | `NOT_STARTED` | — |
+| `P01-T021` | Adversarial security suite baseline: command injection, path traversal, symlink escape, approval bypass, … | `testing` | `TEST-004` | `NOT_STARTED` | — |
+| `P01-T022` | Unit/integration harness with temp SQLite + HTTPX, `>= 80%` core coverage gate, API p95 latency … | `testing` | `TEST-001`, `TEST-002`, `PERF-005` | `NOT_STARTED` | — |
+
+### 7.3 Phase 2 — AI Conversation Engine
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P02-T001` | `LLMProvider` adapter interface + Ollama adapter (chat, stream, embeddings, health) | `ai` | `AI-006`, `AI-015` | `NOT_STARTED` | — |
+| `P02-T002` | Cloud adapters (OpenAI, Anthropic, Gemini) with keyring-held keys and `POL-11` redacted-payload approval | `ai` | `AI-006`, `SEC-005`, `SEC-006` | `NOT_STARTED` | — |
+| `P02-T003` | Model Registry, per-conversation/per-agent selection and configurable fallback chains | `ai` | `AI-007`, `AI-008` | `NOT_STARTED` | — |
+| `P02-T004` | `AgentOrchestrator` multi-turn conversation loop (state graph, checkpointing hooks) | `ai` | `AI-001` | `NOT_STARTED` | — |
+| `P02-T005` | Token streaming over WS with user/E-Stop cancellation propagated to provider requests | `ai` | `AI-002`, `SEC-010`, `PERF-007` | `NOT_STARTED` | — |
+| `P02-T006` | Conversation persistence and CRUD (create, rename, archive, switch) in SQLite | `ai` | `AI-003`, `AI-004` | `NOT_STARTED` | — |
+| `P02-T007` | Context manager: rolling window, summary compaction, pinned system context, per-model token budgets/warnings | `ai` | `AI-009`, `AI-010` | `NOT_STARTED` | — |
+| `P02-T008` | Structured response validation against JSON Schema with repair/retry policy | `ai` | `AI-011` | `NOT_STARTED` | — |
+| `P02-T009` | Tool-calling loop strictly via `ToolRegistry` + `ApprovalEngine` (malformed calls → recoverable error) | `ai` | `AI-012` | `NOT_STARTED` | — |
+| `P02-T010` | Prompt-injection defense: untrusted-content envelopes, tool-output quarantine, privilege non-escalation tests | `security` | `SEC-007` | `NOT_STARTED` | — |
+| `P02-T011` | Prompt management, multilingual (EN/HI/Hinglish) system prompts and personality presets | `ai` | `AI-013`, `AI-014` | `NOT_STARTED` | — |
+| `P02-T012` | Usage accounting (`ai_usage_logs`): tokens, latency, local/cloud split, cloud spend estimate | `ai` | `AI-016` | `NOT_STARTED` | — |
+| `P02-T013` | `ModelLifecycleManager`: on-demand load, idle TTL unload (`keep_alive`), memory safety floor | `ai` | `PERF-008` | `NOT_STARTED` | — |
+| `P02-T014` | Chat UI `SCR-011`–`SCR-018` (workspace, model drawer, personality studio, tool inspector, structured … | `frontend` | `AI-001`, `AI-004`, `AI-007`, `AI-014`, `AI-016` | `NOT_STARTED` | — |
+| `P02-T015` | Deterministic LLM replay fixtures for tool-call accuracy and structured-output validity in CI | `testing` | `AI-011`, `AI-012` | `NOT_STARTED` | — |
+
+### 7.4 Phase 3 — Voice Intelligence
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P03-T001` | PipeWire audio I/O service: device enumeration, selection, hot-switch, disconnect handling | `voice` | `VOICE-011` | `NOT_STARTED` | — |
+| `P03-T002` | FFmpeg resampling/normalisation and PipeWire-compatible noise suppression stage | `voice` | `VOICE-010` | `NOT_STARTED` | — |
+| `P03-T003` | Wake word: default `"Hey JARVIS"` `openWakeWord` model, custom models, sensitivity thresholds | `voice` | `VOICE-001`, `VOICE-002`, `PERF-006` | `NOT_STARTED` | — |
+| `P03-T004` | Continuous-listening opt-in toggle and persistent mic-state indicators (orb, tray, window) | `voice` | `VOICE-003`, `VOICE-015`, `SEC-013` | `NOT_STARTED` | — |
+| `P03-T005` | Push-to-Talk activation (UI button + in-app shortcut; system-wide binding hook for Phase 4) | `voice` | `VOICE-004` | `NOT_STARTED` | — |
+| `P03-T006` | `Silero VAD` speech-boundary segmentation | `voice` | `VOICE-009` | `NOT_STARTED` | — |
+| `P03-T007` | `Faster Whisper` chunked/streaming transcription with partial transcripts over WS | `voice` | `VOICE-005` | `NOT_STARTED` | — |
+| `P03-T008` | TTS engine: `Piper`/`Kokoro` synthesis, voice profiles, `0.75x`–`2.0x` speed without pitch shift | `voice` | `VOICE-006`, `VOICE-012`, `VOICE-013` | `NOT_STARTED` | — |
+| `P03-T009` | Barge-in: VAD-triggered TTS halt and LLM stream cancellation | `voice` | `VOICE-008` | `NOT_STARTED` | — |
+| `P03-T010` | Hands-free follow-up window after response completion | `voice` | `VOICE-007` | `NOT_STARTED` | — |
+| `P03-T011` | Language detection and EN/HI/Hinglish STT/TTS routing | `voice` | `VOICE-014` | `NOT_STARTED` | — |
+| `P03-T012` | Voice Orb `SCR-087` (waveform, state ring) and voice screens `SCR-019`–`SCR-024` | `frontend` | `UI-002` | `NOT_STARTED` | — |
+| `P03-T013` | Voice test suite: WAV fixtures, wake-word FAR/FRR, VAD segmentation, WER on EN/HI/Hinglish | `testing` | `TEST-006` | `NOT_STARTED` | — |
+
+### 7.5 Phase 4 — Desktop Control & System Monitoring
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P04-T001` | `DisplayServerDetector` + `PlatformDesktopAdapter` capability matrix (Wayland portal / X11) | `desktop` | `DESKTOP-002`, `DESKTOP-012` | `NOT_STARTED` | — |
+| `P04-T002` | `.desktop` discovery, approved-application registry sync, launch/close via allowlist (`POL-05`) | `desktop` | `DESKTOP-009`, `DESKTOP-001` | `NOT_STARTED` | — |
+| `P04-T003` | Window/workspace management and multi-monitor/DPI geometry within compositor limits | `desktop` | `DESKTOP-002`, `DESKTOP-012` | `NOT_STARTED` | — |
+| `P04-T004` | Volume/mute (PipeWire) and brightness (sysfs/D-Bus) tools | `desktop` | `DESKTOP-004` | `NOT_STARTED` | — |
+| `P04-T005` | Clipboard read/write with sensitive-content redaction and visibility | `desktop` | `DESKTOP-005` | `NOT_STARTED` | — |
+| `P04-T006` | Screenshot capture via `org.freedesktop.portal.Screenshot` / X11 adapter with denial handling | `desktop` | `DESKTOP-006` | `NOT_STARTED` | — |
+| `P04-T007` | D-Bus `org.freedesktop.Notifications` notifications | `desktop` | `DESKTOP-007` | `NOT_STARTED` | — |
+| `P04-T008` | File search/organise (move, rename, tag, archive) inside approved roots; deletes via `POL-07` | `desktop` | `DESKTOP-008` | `NOT_STARTED` | — |
+| `P04-T009` | Safe GNOME settings (theme, Do Not Disturb, Wi-Fi status read) | `desktop` | `DESKTOP-010` | `NOT_STARTED` | — |
+| `P04-T010` | Lock/suspend/reboot/shutdown behind `Critical` approval (`POL-08`) | `desktop` | `DESKTOP-011` | `NOT_STARTED` | — |
+| `P04-T011` | System-wide shortcuts (Push-to-Talk, Command Palette, Emergency Stop) via `GlobalShortcuts` portal / X11 … | `tauri` | `DESKTOP-013`, `UI-004`, `SEC-011` | `NOT_STARTED` | — |
+| `P04-T012` | System tray `SCR-089`: status, window toggle, mic mute, Emergency Stop | `tauri` | `DESKTOP-014`, `UI-003` | `NOT_STARTED` | — |
+| `P04-T013` | Telemetry collectors: CPU/RAM/swap/disk/net (`psutil`), GPU/VRAM/thermals, battery/uptime | `system` | `SYSTEM-001`, `SYSTEM-002`, `SYSTEM-003` | `NOT_STARTED` | — |
+| `P04-T014` | Top processes, systemd service states, Docker container metrics | `system` | `SYSTEM-004` | `NOT_STARTED` | — |
+| `P04-T015` | Downsampled metric history with retention + threshold alerts via EventBus/notifications | `system` | `SYSTEM-005`, `SYSTEM-006` | `NOT_STARTED` | — |
+| `P04-T016` | AI diagnostic recommendations and approval-gated remediation actions | `system` | `SYSTEM-007`, `SYSTEM-008` | `NOT_STARTED` | — |
+| `P04-T017` | Open URLs in default browser and permissioned Playwright navigation/automation (isolated profile, … | `desktop` | `DESKTOP-003` | `NOT_STARTED` | — |
+| `P04-T018` | System UI `SCR-053`–`SCR-058`, sandbox/allowlist `SCR-080`, dashboard `SCR-007`, `SCR-009`, `SCR-010` | `frontend` | `SYSTEM-001`, `DESKTOP-009` | `NOT_STARTED` | — |
+| `P04-T019` | Wayland + X11 manual verification checklist and adapter integration tests (mocked portals in CI) | `testing` | `TEST-002` | `NOT_STARTED` | — |
+
+### 7.6 Phase 5 — Personal Memory & RAG
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P05-T001` | Memory/document schema migrations: memory tables, `memory_embeddings` `vec0`, FTS5 virtual tables, indexes | `database` | `PERF-010` | `NOT_STARTED` | — |
+| `P05-T002` | Working memory (session task state, scratch variables, recent tool outputs) | `memory` | `MEMORY-001` | `NOT_STARTED` | — |
+| `P05-T003` | Episodic memory summaries with timestamps and outcomes | `memory` | `MEMORY-002` | `NOT_STARTED` | — |
+| `P05-T004` | Semantic memory facts + structured preferences (style, format, units, locale) | `memory` | `MEMORY-003`, `MEMORY-006` | `NOT_STARTED` | — |
+| `P05-T005` | Procedural memory (patterns, tool chains, recipes) | `memory` | `MEMORY-004` | `NOT_STARTED` | — |
+| `P05-T006` | Incremental document indexer (Markdown, code, PDF, TXT) with file-hash change detection and bounded workers | `memory` | `MEMORY-008`, `PERF-010` | `NOT_STARTED` | — |
+| `P05-T007` | Hybrid retrieval (`sqlite-vec` + FTS5) with re-ranking and source citations | `memory` | `MEMORY-009` | `NOT_STARTED` | — |
+| `P05-T008` | Cross-session conversation index and full-text + semantic conversation search | `memory` | `MEMORY-005`, `AI-005` | `NOT_STARTED` | — |
+| `P05-T009` | Project-scoped knowledge profiles linked to workspaces | `memory` | `MEMORY-007` | `NOT_STARTED` | — |
+| `P05-T010` | Post-turn memory extraction proposals with confidence and user visibility | `memory` | `MEMORY-010` | `NOT_STARTED` | — |
+| `P05-T011` | Inspect/edit/pin/delete with atomic row + vector removal | `memory` | `MEMORY-011` | `NOT_STARTED` | — |
+| `P05-T012` | Retention TTLs, sensitive-pattern exclusions, offline-only lock, instant purge, PII scrubbing | `security` | `MEMORY-012`, `SEC-014` | `NOT_STARTED` | — |
+| `P05-T013` | JSON/Markdown export and checksummed/encrypted backup + restore | `memory` | `MEMORY-013` | `NOT_STARTED` | — |
+| `P05-T014` | Memory UI `SCR-059`–`SCR-064` and conversation search `SCR-012` | `frontend` | `MEMORY-011`, `AI-005` | `NOT_STARTED` | — |
+| `P05-T015` | AI/RAG evaluation harness: recall@k, faithfulness, citation accuracy, tool-call accuracy (deterministic … | `testing` | `TEST-005` | `NOT_STARTED` | — |
+
+### 7.7 Phase 6 — Vision Intelligence
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P06-T001` | Vision engine: Ollama VLM adapter, optional cloud vision with `POL-11` approval, on-demand load | `vision` | `VISION-001` | `NOT_STARTED` | — |
+| `P06-T002` | Local OCR (`RapidOCR` primary, `Tesseract` fallback) with line/layout preservation | `vision` | `VISION-002` | `NOT_STARTED` | — |
+| `P06-T003` | Active application metadata via D-Bus/AT-SPI/X11 where permitted | `vision` | `VISION-004` | `NOT_STARTED` | — |
+| `P06-T004` | `AppExclusionGuard`: sensitive app/domain exclusion list, fail-safe on unknown window identity | `security` | `VISION-010` | `NOT_STARTED` | — |
+| `P06-T005` | Screen summary and workflow-context inference on request | `vision` | `VISION-003` | `NOT_STARTED` | — |
+| `P06-T006` | AT-SPI accessibility tree + bounding-box UI element identification | `vision` | `VISION-005` | `NOT_STARTED` | — |
+| `P06-T007` | Error dialog/terminal recognition and structured handoff to `DeveloperAgent` | `vision` | `VISION-006` | `NOT_STARTED` | — |
+| `P06-T008` | Design comparison split view, non-destructive annotations and local image analysis | `vision` | `VISION-007`, `VISION-008` | `NOT_STARTED` | — |
+| `P06-T009` | GUI automation via RemoteDesktop portal / X11 with per-step approval (`POL-10`) and E-Stop | `vision` | `VISION-009` | `NOT_STARTED` | — |
+| `P06-T010` | Opt-in capture history with auto-purge, thumbnails, instant wipe | `vision` | `VISION-011` | `NOT_STARTED` | — |
+| `P06-T011` | Vision UI `SCR-025`–`SCR-030` | `frontend` | `VISION-001`, `VISION-010` | `NOT_STARTED` | — |
+
+### 7.8 Phase 7 — Developer Intelligence & MCP Client
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P07-T001` | `DevToolAdapter` interface + `detect_capabilities()` (uses an internal adapter manifest until `PLUG-001` … | `developer` | `DEV-012` | `NOT_STARTED` | — |
+| `P07-T002` | Repository indexer: tree, language breakdown, dependency graph, symbol map | `developer` | `DEV-001` | `NOT_STARTED` | — |
+| `P07-T003` | Git integration: status/diff/log, branch create/switch, commit drafting with approval | `developer` | `DEV-004` | `NOT_STARTED` | — |
+| `P07-T004` | Code generation/explanation/review with mandatory diff preview before writes (`POL-06`) | `developer` | `DEV-002` | `NOT_STARTED` | — |
+| `P07-T005` | Root-cause debugging assistant correlating traces, logs, commits, sources | `developer` | `DEV-003` | `NOT_STARTED` | — |
+| `P07-T006` | Test generation and approved test-runner execution (`pytest`, `vitest`, `cargo test`) with parsed results | `developer` | `DEV-005` | `NOT_STARTED` | — |
+| `P07-T007` | Build pipeline execution with streamed output and error extraction | `developer` | `DEV-006` | `NOT_STARTED` | — |
+| `P07-T008` | Manifest inspection for outdated/vulnerable dependencies | `developer` | `DEV-007` | `NOT_STARTED` | — |
+| `P07-T009` | Local HTTP API tester and read-only SQLite schema explorer | `developer` | `DEV-008` | `NOT_STARTED` | — |
+| `P07-T010` | Docker containers/images/logs/Compose with risk-tiered approvals | `developer` | `DEV-009` | `NOT_STARTED` | — |
+| `P07-T011` | Static security/quality analysis (secret scan, Ruff/ESLint) and hotspot guidance | `developer` | `DEV-010` | `NOT_STARTED` | — |
+| `P07-T012` | Architecture summary and documentation generation | `developer` | `DEV-011` | `NOT_STARTED` | — |
+| `P07-T013` | External AI tool adapters: Claude Code, Cursor, Codex CLI, Antigravity, VS Code (CLI/MCP/fallback modes) | `developer` | `DEV-013` | `NOT_STARTED` | — |
+| `P07-T014` | Safe adapters: Git, GitHub (`gh`/API), Docker, Postman/`newman`, Terminal sessions | `developer` | `DEV-014` | `NOT_STARTED` | — |
+| `P07-T015` | MCP client: `stdio` and local SSE/Streamable HTTP transports, lifecycle, timeouts | `plugins` | `PLUG-004` | `NOT_STARTED` | — |
+| `P07-T016` | MCP tool discovery, schema validation, namespace prefixing, risk classification, untrusted-output handling | `plugins` | `PLUG-005` | `NOT_STARTED` | — |
+| `P07-T017` | Developer UI `SCR-044`–`SCR-052` and MCP settings in `SCR-084` | `frontend` | `DEV-001`, `DEV-013`, `PLUG-004` | `NOT_STARTED` | — |
+
+### 7.9 Phase 8 — Automation Engine & Plugin Platform
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P08-T001` | Workflow definition storage with immutable versions and run-history tables | `automation` | `AUTO-009`, `AUTO-011` | `NOT_STARTED` | — |
+| `P08-T002` | DAG executor: sequential, conditional branches, bounded parallel fan-out | `automation` | `AUTO-005` | `NOT_STARTED` | — |
+| `P08-T003` | `APScheduler` persistent job store for cron/interval triggers | `automation` | `AUTO-003` | `NOT_STARTED` | — |
+| `P08-T004` | Event triggers subscribed to EventBus topics (system alerts, file changes, intel events) | `automation` | `AUTO-004` | `NOT_STARTED` | — |
+| `P08-T005` | `ApprovalStep` pause/resume/reject/timeout semantics | `automation` | `AUTO-006` | `NOT_STARTED` | — |
+| `P08-T006` | Per-step retry policies (exponential backoff) and timeouts | `automation` | `AUTO-007` | `NOT_STARTED` | — |
+| `P08-T007` | Cancellation, checkpoint resume, failure recovery, Emergency Stop preemption | `automation` | `AUTO-008` | `NOT_STARTED` | — |
+| `P08-T008` | Run history persistence: step inputs/outputs, durations, error traces | `automation` | `AUTO-009` | `NOT_STARTED` | — |
+| `P08-T009` | Global/per-workflow concurrency limits and idempotency keys on mutating endpoints | `automation` | `AUTO-010`, `API-007` | `NOT_STARTED` | — |
+| `P08-T010` | Workflow templates, version diff and rollback | `automation` | `AUTO-011` | `NOT_STARTED` | — |
+| `P08-T011` | `WorkflowAgent` natural-language → validated workflow definition | `automation` | `AUTO-001` | `NOT_STARTED` | — |
+| `P08-T012` | Automation UI `SCR-037`–`SCR-043` incl. visual DAG builder | `frontend` | `AUTO-002` | `NOT_STARTED` | — |
+| `P08-T013` | Plugin registry parsing signed/verified `jarvis-plugin.json` manifests; migrate dev-tool adapter manifest | `plugins` | `PLUG-001` | `NOT_STARTED` | — |
+| `P08-T014` | Plugin lifecycle: discover, approved install (`POL-13`), enable/disable, update, uninstall | `plugins` | `PLUG-002` | `NOT_STARTED` | — |
+| `P08-T015` | Plugin permission scopes and process/sandbox isolation | `plugins` | `PLUG-003` | `NOT_STARTED` | — |
+
+### 7.10 Phase 9 — Technology Intelligence & Personal Productivity
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P09-T001` | Source registry and feed fetcher (RSS/Atom/official APIs) with ETag/Last-Modified, `429`/`Retry-After` … | `intelligence` | `NEWS-001`, `NEWS-002` | `NOT_STARTED` | — |
+| `P09-T002` | Canonical-URL + similarity-hash deduplication | `intelligence` | `NEWS-003` | `NOT_STARTED` | — |
+| `P09-T003` | AI summaries/takeaways/tags with mandatory source attribution and untrusted-content isolation | `intelligence` | `NEWS-004`, `NEWS-010` | `NOT_STARTED` | — |
+| `P09-T004` | GitHub trending discovery via official APIs/RSS with filters | `intelligence` | `NEWS-006` | `NOT_STARTED` | — |
+| `P09-T005` | Stack-aware ranking and recommendations | `intelligence` | `NEWS-005` | `NOT_STARTED` | — |
+| `P09-T006` | Daily Technology Briefing compilation and critical CVE/release notifications | `intelligence` | `NEWS-007`, `NEWS-008` | `NOT_STARTED` | — |
+| `P09-T007` | Bookmarks, full-text search, filters, save-to-memory | `intelligence` | `NEWS-009` | `NOT_STARTED` | — |
+| `P09-T008` | Intelligence UI `SCR-065`–`SCR-070` | `frontend` | `NEWS-001`, `NEWS-009` | `NOT_STARTED` | — |
+| `P09-T009` | Local calendar with optional ICS/CalDAV sync adapters | `productivity` | `PROD-001` | `NOT_STARTED` | — |
+| `P09-T010` | Tasks and desktop reminders | `productivity` | `PROD-003` | `NOT_STARTED` | — |
+| `P09-T011` | Markdown notes linked to the knowledge base/RAG | `productivity` | `PROD-004` | `NOT_STARTED` | — |
+| `P09-T012` | Document/PDF analysis with page-cited Q&A | `productivity` | `PROD-005` | `NOT_STARTED` | — |
+| `P09-T013` | Email triage (optional IMAP/OAuth) with draft-only default and `Critical` send/delete approval | `productivity` | `PROD-002` | `NOT_STARTED` | — |
+| `P09-T014` | Personal Daily Briefing `SCR-008` (agenda, tasks, system health, tech news) | `productivity` | `PROD-006` | `NOT_STARTED` | — |
+| `P09-T015` | Focus Mode and personal routines (notification muting, layouts, Pomodoro) | `productivity` | `PROD-007` | `NOT_STARTED` | — |
+| `P09-T016` | Productivity UI `SCR-071`–`SCR-076` | `frontend` | `PROD-003`, `PROD-004`, `PROD-005` | `NOT_STARTED` | — |
+
+### 7.11 Phase 10 — Hardening, Performance & v1.0 Release
+
+| Task ID | Task | Module | Requirement IDs | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P10-T001` | Reproducible benchmark scripts (startup, idle RAM/CPU, API p95, model load/unload) in `scripts/` | `testing` | `TEST-007` | `NOT_STARTED` | — |
+| `P10-T002` | Cold-start optimisation and measurement to interactive Command Center | `performance` | `PERF-001` | `NOT_STARTED` | — |
+| `P10-T003` | Idle RAM/CPU optimisation and measurement (Tauri + FastAPI, models unloaded) | `performance` | `PERF-002`, `PERF-003` | `NOT_STARTED` | — |
+| `P10-T004` | Complete Playwright E2E + accessibility suite across onboarding, chat, approvals, workflows | `testing` | `TEST-003` | `NOT_STARTED` | — |
+| `P10-T005` | Full security test plan run, threat-model review, fix all critical/high findings | `testing` | `TEST-004` | `NOT_STARTED` | — |
+| `P10-T006` | Release AI-evaluation and voice benchmark runs on reference hardware | `testing` | `TEST-005`, `TEST-006` | `NOT_STARTED` | — |
+| `P10-T007` | Plugin SDK (Python/JSON-schema) and compatibility versioning guide | `plugins` | `PLUG-006` | `NOT_STARTED` | — |
+| `P10-T008` | Ubuntu packaging (`.deb`/AppImage) and systemd user service integration | `release` | — (enabling) | `NOT_STARTED` | — |
+| `P10-T009` | Update strategy: signed updates, pre-update DB snapshot, rollback | `release` | — (enabling) | `NOT_STARTED` | — |
+| `P10-T010` | Release CI/CD pipeline with artifact signing and checksums | `release` | `TEST-008` | `NOT_STARTED` | — |
+| `P10-T011` | Clean-machine install verification (Tier 1/2, Wayland/X11) and troubleshooting guide updates | `release` | — (enabling) | `NOT_STARTED` | — |
+| `P10-T012` | Final requirements traceability, validation report and release Go/No-Go | `release` | — (enabling) | `NOT_STARTED` | — |
+
+## 8. Change Log
+
+| Date | Change | Author |
+| :--- | :--- | :--- |
+| — | Tracker baseline created with all phases, modules and tasks `NOT_STARTED` | Documentation baseline |
+
+## 9. Related Documents
+
+- [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) | [TASK-BACKLOG.md](TASK-BACKLOG.md) | [PHASE-00-POC.md](PHASE-00-POC.md) | [REQUIREMENTS-TRACEABILITY.md](../16-validation/REQUIREMENTS-TRACEABILITY.md) | [DOCUMENTATION-CHECKLIST.md](../16-validation/DOCUMENTATION-CHECKLIST.md)
