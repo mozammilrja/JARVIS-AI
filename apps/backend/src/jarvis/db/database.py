@@ -121,7 +121,11 @@ class Database:
                 for r in self._conn.execute("SELECT version, checksum FROM schema_migrations")
             }
             done: list[str] = []
-            for version, name, sql in _discover_migrations():
+            migrations = _discover_migrations()
+            pending = [v for v, _, _ in migrations if v not in applied]
+            if pending and applied and self.path != ":memory:":
+                self._snapshot_before_migration(min(pending))
+            for version, name, sql in migrations:
                 checksum = hashlib.sha256(sql.encode()).hexdigest()
                 if version in applied:
                     if applied[version] != checksum:
@@ -145,6 +149,20 @@ class Database:
                 done.append(f"{version:04d}_{name}")
                 log.info("applied migration %04d_%s", version, name)
             return done
+
+    def _snapshot_before_migration(self, first_pending: int, keep: int = 5) -> Path:
+        """Consistent online copy of the DB taken before schema changes (P01-T004)."""
+        backups = Path(self.path).parent / "backups"
+        backups.mkdir(mode=0o700, exist_ok=True)
+        stamp = now_iso().replace(":", "").replace("-", "").split(".")[0]
+        dest = backups / f"pre-migration-{first_pending:04d}-{stamp}.db"
+        self.backup_to(dest)
+        dest.chmod(0o600)
+        log.info("pre-migration snapshot written to %s", dest)
+        old = sorted(backups.glob("pre-migration-*.db"), key=lambda p: p.stat().st_mtime)
+        for stale in old[:-keep]:
+            stale.unlink(missing_ok=True)
+        return dest
 
     def backup_to(self, dest: Path) -> None:
         with self._lock:

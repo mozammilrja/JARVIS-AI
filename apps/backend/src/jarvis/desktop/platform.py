@@ -4,12 +4,11 @@
 user-level, supported interfaces: .desktop discovery + ``gtk-launch``, PipeWire
 ``wpctl``, logind ``Session.SetBrightness``, ``notify-send``, logind power methods,
 and xdg-desktop-portal capability probing. No root, no shell strings: every
-subprocess receives an argv list.
+child process receives an argv list via SafeExecutor.
 """
 
 from __future__ import annotations
 
-import asyncio
 import configparser
 import logging
 import os
@@ -21,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from jarvis.errors import CapabilityUnsupported, ToolFailed
+from jarvis.security import safe_exec
 
 log = logging.getLogger(__name__)
 
@@ -39,22 +39,9 @@ class DesktopApp:
 
 
 async def run_argv(argv: list[str], limit_s: float = 10.0) -> tuple[int, str, str]:
-    """Run a fixed argv (never through a shell) and capture output."""
-    if not argv or shutil.which(argv[0]) is None:
-        raise CapabilityUnsupported(f"Executable {argv[0] if argv else ''!r} is not available.")
-    proc = await asyncio.create_subprocess_exec(
-        *argv,
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    try:
-        out, err = await asyncio.wait_for(proc.communicate(), limit_s)
-    except TimeoutError:
-        proc.kill()
-        await proc.wait()
-        raise
-    return proc.returncode or 0, out.decode(errors="replace"), err.decode(errors="replace")
+    """Run a fixed argv through the SafeExecutor (allowlist, no shell, scrubbed env, timeout)."""
+    res = await safe_exec.run(argv, limit_s=limit_s)
+    return res.returncode, res.stdout, res.stderr
 
 
 class PlatformAdapter(ABC):
