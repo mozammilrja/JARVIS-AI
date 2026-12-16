@@ -31,7 +31,14 @@ class ApprovalEngine:
         self.ttl_s = ttl_s
 
     async def request(
-        self, *, correlation_id: str, tool_name: str, risk_tier: str, summary: str, args: dict[str, Any]
+        self,
+        *,
+        correlation_id: str,
+        tool_name: str,
+        risk_tier: str,
+        summary: str,
+        args: dict[str, Any],
+        ttl_s: int | None = None,
     ) -> dict[str, Any]:
         now = datetime.now(UTC)
         row = {
@@ -43,7 +50,7 @@ class ApprovalEngine:
             "args_redacted_json": redact(json.dumps(args, ensure_ascii=False, default=str)),
             "status": "pending",
             "requested_at": now.isoformat(timespec="milliseconds"),
-            "expires_at": (now + timedelta(seconds=self.ttl_s)).isoformat(timespec="milliseconds"),
+            "expires_at": (now + timedelta(seconds=ttl_s or self.ttl_s)).isoformat(timespec="milliseconds"),
             "args_hash": args_hash(tool_name, args),
         }
         await self.db.execute(

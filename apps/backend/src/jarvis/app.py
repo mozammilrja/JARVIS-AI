@@ -7,6 +7,7 @@ import json
 import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -24,10 +25,13 @@ from jarvis.ai.tools.builtin.core import register_core_tools
 from jarvis.ai.tools.builtin.developer import register_developer_tools
 from jarvis.ai.tools.builtin.memory import register_memory_tools
 from jarvis.ai.tools.builtin.productivity import register_productivity_tools
+from jarvis.ai.tools.builtin.workflow import register_workflow_tools
 from jarvis.ai.tools.context import ToolContext
 from jarvis.ai.tools.executor import ToolExecutor
 from jarvis.ai.tools.registry import ToolRegistry
+from jarvis.automation.engine import WorkflowService
 from jarvis.config import Settings
+from jarvis.db.backup import create_backup
 from jarvis.db.database import Database
 from jarvis.desktop.platform import PlatformAdapter, detect_platform
 from jarvis.developer.mcp import MCPManager
@@ -39,6 +43,7 @@ from jarvis.memory.extraction import MemoryExtractor
 from jarvis.memory.knowledge import KnowledgeService
 from jarvis.memory.retrieval import Embedder
 from jarvis.memory.service import MemoryService
+from jarvis.plugins.manager import PluginManager
 from jarvis.productivity.service import ProductivityService
 from jarvis.security.approvals import ApprovalEngine
 from jarvis.security.audit import AuditLog
@@ -50,6 +55,7 @@ from jarvis.system.monitor import SystemMonitor
 from jarvis.util import new_id, now_iso
 
 log = logging.getLogger(__name__)
+METRICS_RETENTION_DAYS = 30
 
 
 @dataclass
@@ -76,6 +82,8 @@ class Services:
     intel: IntelService
     developer: DeveloperService
     mcp: MCPManager
+    workflows: WorkflowService
+    plugins: PluginManager
     started_at: str
     ready: bool = False
 
@@ -132,6 +140,39 @@ def build_services(
     intel = IntelService(db, bus, provider, models, knowledge, platform)
     developer = DeveloperService(db, bus, path_guard)
     mcp = MCPManager(db, bus, registry)
+    workflows = WorkflowService(
+        db,
+        bus,
+        registry,
+        executor,
+        approvals,
+        estop,
+        audit,
+        provider,
+        models,
+        developer,
+        approval_ttl_s=settings.approval_ttl_s,
+    )
+    register_workflow_tools(registry, workflows)
+    plugins = PluginManager(db, bus, registry, settings.data_dir, path_guard)
+
+    async def retention_cleanup() -> dict[str, int]:
+        expired = await memory.expire()
+        cutoff = (datetime.now(UTC) - timedelta(days=METRICS_RETENTION_DAYS)).isoformat()
+        metrics = await db.execute("DELETE FROM system_metrics_snapshots WHERE recorded_at < ?", (cutoff,))
+        return {"memories_expired": expired, "metrics_pruned": metrics}
+
+    async def backup_job() -> dict[str, Any]:
+        return await create_backup(db, settings.data_dir)
+
+    workflows.system_handlers.update(
+        {
+            "intel_sync": lambda: intel.sync(force=False),
+            "briefing": productivity.daily_briefing,
+            "retention_cleanup": retention_cleanup,
+            "backup": backup_job,
+        }
+    )
     svc = Services(
         settings=settings,
         db=db,
@@ -155,6 +196,8 @@ def build_services(
         intel=intel,
         developer=developer,
         mcp=mcp,
+        workflows=workflows,
+        plugins=plugins,
         started_at=now_iso(),
     )
     holder["svc"] = svc
@@ -199,6 +242,8 @@ def create_app(
             await svc.monitor.start()
             await svc.productivity.start()
             await svc.mcp.restore()
+            await svc.plugins.restore()
+        await svc.workflows.start(background=start_background)
         await svc.audit.record(
             correlation_id=new_id(),
             actor="system",
@@ -212,10 +257,12 @@ def create_app(
             yield
         finally:
             svc.ready = False
+            await svc.workflows.stop()
             await svc.estop.cancel_inflight()
             await svc.monitor.stop()
             await svc.productivity.stop()
             await svc.mcp.shutdown()
+            await svc.plugins.shutdown()
             if isinstance(svc.provider, OllamaProvider):
                 await svc.provider.aclose()
             svc.db.close()
@@ -260,6 +307,7 @@ def create_app(
 
     from jarvis.api.routes import (
         ai,
+        automation,
         chat,
         desktop,
         developer,
@@ -272,7 +320,7 @@ def create_app(
         ws,
     )
 
-    for module in (system, chat, ai, desktop, security, tools, memory, productivity, intel, developer):
+    for module in (system, chat, ai, desktop, security, tools, memory, productivity, intel, developer, automation):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(ws.router)
 

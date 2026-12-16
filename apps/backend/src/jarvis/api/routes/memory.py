@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import asyncio
-import hashlib
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
@@ -11,8 +10,9 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from jarvis.app import svc_of
+from jarvis.db.backup import create_backup
 from jarvis.errors import NotFound
-from jarvis.util import new_id, now_iso
+from jarvis.util import new_id
 
 router = APIRouter(tags=["memory"])
 
@@ -167,31 +167,17 @@ async def knowledge_search(body: KnowledgeSearch, request: Request) -> dict[str,
 async def backup(request: Request) -> dict[str, Any]:
     """Consistent SQLite snapshot + SHA-256 sidecar file (MEMORY-013)."""
     svc = svc_of(request)
-    backups = svc.settings.data_dir / "backups"
-    stamp = now_iso().replace(":", "").replace("-", "").split(".")[0]
-    dest = backups / f"jarvis-{stamp}.db"
-
-    def run() -> str:
-        backups.mkdir(mode=0o700, exist_ok=True)
-        svc.db.backup_to(dest)
-        dest.chmod(0o600)
-        digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-        side = dest.with_suffix(".db.sha256")
-        side.write_text(f"{digest}  {dest.name}\n")
-        side.chmod(0o600)
-        return digest
-
     svc.estop.guard()
-    digest = await asyncio.to_thread(run)
+    result = await create_backup(svc.db, svc.settings.data_dir)
     await svc.audit.record(
         correlation_id=new_id(),
         actor="user",
         event_type="memory.backup_created",
         risk_tier="low",
         outcome="allowed",
-        details={"file": dest.name},
+        details={"file": Path(result["path"]).name},
     )
-    return {"path": str(dest), "sha256": digest, "created_at": now_iso()}
+    return result
 
 
 @router.post("/conversations/{conversation_id}/memory/extract")
