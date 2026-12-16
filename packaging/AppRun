@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+APPDIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+export APPDIR
+export XDG_DATA_DIRS="$APPDIR/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+exec "$APPDIR/usr/bin/jarvis-ai" "$@"

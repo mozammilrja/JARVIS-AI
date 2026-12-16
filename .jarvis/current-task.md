@@ -1,6 +1,8 @@
-# Current Task
-
-**Phase 1 completion (unblocked items):** P01-T004 pre-migration snapshot, P01-T009 SafeExecutor
-allowlist, P01-T007 shared-types codegen, P01-T018 onboarding wizard.
-
-**Done:** Tauri shell (P01-T014). **Next spikes:** orb window (POC-01a), voice (POC-04).
+# Current checkpoint
+Resumed from c1c77d5. Pre-migration snapshots and SafeExecutor landed in 4daad50.
+Memory, developer tools, productivity and the automation engine are present.
+Current work covers shell and voice, automation UI, vision and release validation.
+Keep gate status separate from local implementation. No release authorized.
+Rust Secret Service round trip passed. Synthetic speech evidence is in .jarvis/poc/poc04.json.
+Image upload privacy, retention and deletion passed 4 API tests. Live window capture fails closed.
+Phase 10 desktop integration and security regression checks are running.

@@ -147,3 +147,13 @@ flowchart LR
 
 - [COMPUTER-CONTROL.md](COMPUTER-CONTROL.md) | [WAYLAND-INTEGRATION.md](WAYLAND-INTEGRATION.md) | [X11-INTEGRATION.md](X11-INTEGRATION.md) | [SYSTEM-MONITORING.md](SYSTEM-MONITORING.md) | [CROSS-PLATFORM-STRATEGY.md](CROSS-PLATFORM-STRATEGY.md)
 - [TOOL-SANDBOXING.md](../09-security/TOOL-SANDBOXING.md) | [PERMISSION-MATRIX.md](../09-security/PERMISSION-MATRIX.md) | [TECHNOLOGY-STACK.md](../02-architecture/TECHNOLOGY-STACK.md)
+
+### Desktop shell controls (POC-01a, POC-06, SCR-087, SCR-089)
+The main webview can invoke `show_orb`, `microphone_indicator(active)` and
+`keyring_probe` over Tauri IPC. The optional compact webview receives a
+boolean mic state only and can request return to the main window. It has
+no backend session. The probe writes a new random disposable value to
+Secret Service, checks equality and deletes that entry. It returns only
+success or failure. The tray offers show/hide, microphone mute, Emergency
+Stop and quit. Hidden startup requires a usable tray. On desktops where
+the tray is unavailable, use the main window and in-app shortcuts.

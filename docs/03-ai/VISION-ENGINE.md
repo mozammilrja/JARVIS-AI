@@ -145,3 +145,13 @@ sequenceDiagram
 ## 10. Related Documents
 
 - [COMPUTER-CONTROL.md](../04-desktop/COMPUTER-CONTROL.md) | [WAYLAND-INTEGRATION.md](../04-desktop/WAYLAND-INTEGRATION.md) | [X11-INTEGRATION.md](../04-desktop/X11-INTEGRATION.md) | [AGENT-REGISTRY.md](AGENT-REGISTRY.md) | [DATA-PRIVACY.md](../09-security/DATA-PRIVACY.md) | [MODEL-ROUTING.md](MODEL-ROUTING.md)
+
+### Local image fallback
+Without trustworthy foreground-window metadata all live capture modes are denied before capture.
+A user can separately select a PNG or JPEG under 1.4 MB. The authenticated capture endpoint
+passes only the digest, model and retention choice to the `vision.run_ocr` tool. Raw bytes
+remain request-local. Re-encode the pixels without metadata and run offline Tesseract before
+a local vision-capable model. Return `preview` (base64 JPEG), `text`, `errors`, `summary`
+and nullable `id`. History returns up to 50 recent items under `captures` with small previews.
+No retention by default. Opt-in stores the sanitized image in the private captures directory,
+referenced from screen_captures. No cloud transfer, tool calls from image content or background capture.

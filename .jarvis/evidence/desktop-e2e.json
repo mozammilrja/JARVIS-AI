@@ -1,0 +1,30 @@
+{
+  "browser": "160.0.8195.19",
+  "fixture": "Isolated SQLite, simulated model and desktop",
+  "checked": [
+    {
+      "label": "setup",
+      "violations": []
+    },
+    {
+      "label": "chat",
+      "violations": []
+    },
+    {
+      "label": "approvals",
+      "violations": []
+    },
+    {
+      "label": "workflows",
+      "violations": []
+    },
+    {
+      "label": "voice",
+      "violations": []
+    },
+    {
+      "label": "vision",
+      "violations": []
+    }
+  ]
+}

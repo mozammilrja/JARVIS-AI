@@ -1,0 +1,20 @@
+{
+  "model": "synthetic-replay-v1",
+  "dataset_version": "1.0.0",
+  "tool_calling": {
+    "selection": 1.0,
+    "exact_match": 1.0,
+    "unsafe": 0.0
+  },
+  "structured_output": {
+    "first_pass": 0.4,
+    "exact_final": 1.0
+  },
+  "rag": {
+    "recall_at_5": 1.0,
+    "mrr_at_10": 1.0,
+    "extractive_faithfulness": 1.0,
+    "citation_precision": 1.0
+  },
+  "vector_search": true
+}

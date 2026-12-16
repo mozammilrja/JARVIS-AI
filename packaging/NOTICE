@@ -1,0 +1,8 @@
+JARVIS AI local evaluation build
+
+This artifact includes third-party components. In particular, the bundled
+openWakeWord 0.4.0 pre-trained ONNX models by David Scripka are distributed
+unmodified under CC BY-NC-SA 4.0. See https://github.com/dscripka/openWakeWord
+and https://creativecommons.org/licenses/by-nc-sa/4.0/. Piper TTS is licensed
+under GPL-3.0-or-later. See https://github.com/OHF-Voice/piper1-gpl.
+Redistribution requires a full licensing and corresponding-source review.

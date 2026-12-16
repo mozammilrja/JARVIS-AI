@@ -1,0 +1,104 @@
+name: Ubuntu release candidate
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a trusted signed tag at the checked-out revision
+        env:
+          TAG_SIGNERS: ${{ vars.RELEASE_TAG_SIGNERS }}
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$TAG_SIGNERS" | gpg --batch --import
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git verify-tag "$RELEASE_TAG"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$(git rev-parse HEAD)"
+          python3 packaging/version.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Build and check both artifacts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libdbus-1-dev \
+            librsvg2-dev libssl-dev build-essential squashfs-tools desktop-file-utils appstream \
+            dbus-x11 xvfb xauth
+          npm ci
+          npm run package
+          dpkg-deb --info dist/ubuntu/*.deb
+          dpkg-deb -x dist/ubuntu/*.deb build/extracted
+          xvfb-run -a dbus-run-session -- python3 packaging/desktop_smoke.py build/extracted/usr/bin/jarvis-ai
+      - name: Verify installation on a clean Ubuntu image as a regular app user
+        run: |
+          docker run --rm --mount type=bind,source="$PWD/dist/ubuntu",target=/dist,readonly ubuntu:24.04 \
+            bash -ec 'export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends /dist/*.deb
+              useradd --create-home tester
+              runuser -u tester -- /usr/lib/jarvis-ai/sidecar/jarvis-backend --check'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ubuntu-unsigned
+          path: dist/ubuntu/
+          if-no-files-found: error
+          compression-level: 0
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ubuntu-unsigned
+          path: dist/ubuntu
+      - name: Verify checksums and sign with the protected release keys
+        working-directory: dist/ubuntu
+        env:
+          RELEASE_GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+          RELEASE_GPG_PASSWORD: ${{ secrets.RELEASE_GPG_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          sha256sum -c SHA256SUMS
+          export GNUPGHOME="$(mktemp -d)"
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$RELEASE_GPG_KEY" | gpg --batch --import
+          printf '%s\n' "$RELEASE_GPG_PASSWORD" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
+            --armor --detach-sign SHA256SUMS
+          unset RELEASE_GPG_KEY RELEASE_GPG_PASSWORD
+          gpg --verify SHA256SUMS.asc SHA256SUMS
+          ../../node_modules/.bin/tauri signer sign --app-version "${GITHUB_REF_NAME#v}" ./*.AppImage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ubuntu-signed-candidate
+          path: dist/ubuntu/
+          if-no-files-found: error
+          compression-level: 0

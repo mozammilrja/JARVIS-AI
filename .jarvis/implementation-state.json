@@ -1,29 +1,30 @@
 {
   "schema": 1,
   "updated": "2026-12-16",
-  "last_commit": "b10a6a2",
-  "active_phase": 0,
-  "gate_p00": "pending \u2014 POC-01a orb window, POC-04 voice, POC-06 Rust keyring not yet run",
+  "last_commit": "c1c77d5",
+  "active_phase": 10,
+  "gate_p00": "pending: Rust keyring round trip passed, synthetic voice evidence only, interactive orb and hardware matrix pending",
   "phases": {
-    "0": "BLOCKED",
-    "1": "BLOCKED",
+    "0": "IN_PROGRESS",
+    "1": "IN_PROGRESS",
     "2": "IN_PROGRESS",
-    "3": "NOT_STARTED",
+    "3": "IN_PROGRESS",
     "4": "IN_PROGRESS",
-    "5": "NOT_STARTED",
-    "6": "NOT_STARTED",
-    "7": "NOT_STARTED",
-    "8": "NOT_STARTED",
-    "9": "NOT_STARTED",
-    "10": "NOT_STARTED"
+    "5": "IN_PROGRESS",
+    "6": "IN_PROGRESS",
+    "7": "IN_PROGRESS",
+    "8": "IN_PROGRESS",
+    "9": "IN_PROGRESS",
+    "10": "IN_PROGRESS"
   },
-  "blockers": [],
+  "blockers": [
+    "GATE-P00 owner sign-off outstanding",
+    "Reference hardware and clean-install matrix pending"
+  ],
   "next_tasks": [
-    "P00-T002 orb window spike",
-    "P00-T007/T008 voice POC",
-    "P01-T004 pre-migration snapshot",
-    "P01-T009 SafeExecutor allowlist",
-    "P01-T018 onboarding wizard"
+    "Recheck desktop E2E contrast and security regressions",
+    "Measure packaged startup and idle usage",
+    "Record release readiness"
   ],
   "validation": {
     "docs": "python3 scripts/validate-docs.py",

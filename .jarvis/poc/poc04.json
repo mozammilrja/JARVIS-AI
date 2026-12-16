@@ -1,0 +1,144 @@
+{
+  "python": "3.14.4",
+  "os": "Ubuntu 26.04.1 LTS",
+  "mode": "CPU int8, 2 threads. Synthetic PCM only. First invocation per model includes loading.",
+  "boundaries": "Offsets vs 2% peak amplitude. No live capture, WS, or output device timing.",
+  "fixtures": {
+    "wake": {
+      "reference": "Hey Jarvis!",
+      "voice": "en_US-lessac-medium",
+      "wav_sha256": "db51b49b59d62012ead655c42de9bf31e5395b7bbf3c5559f9dc160a9bec2e7d",
+      "synthesis_ms": 603.39,
+      "rtf": 0.642,
+      "utterance_ms": 940.44,
+      "expected_wake": true,
+      "detected": true,
+      "trigger_minus_end_ms": 37.88,
+      "vad_interrupt_minus_onset_ms": 113.31,
+      "vad_endpoint_minus_end_ms": 709.88,
+      "detector_p95_ms": 1.86,
+      "clip_s": 3.4404375
+    },
+    "en": {
+      "reference": "Please read my calendar for tomorrow.",
+      "voice": "en_US-lessac-medium",
+      "wav_sha256": "68be70a10740809e5de23c9ff0c0f515e45bde63ed6dc7329ab99f0b8e38762b",
+      "synthesis_ms": 134.27,
+      "rtf": 0.066,
+      "utterance_ms": 2043.31,
+      "expected_wake": false,
+      "detected": false,
+      "trigger_minus_end_ms": null,
+      "vad_interrupt_minus_onset_ms": 153.12,
+      "vad_endpoint_minus_end_ms": 684.75,
+      "detector_p95_ms": 1.973,
+      "clip_s": 4.5433125
+    },
+    "hi": {
+      "reference": "कल का मौसम कैसा रहेगा?",
+      "voice": "hi_IN-pratham-medium",
+      "wav_sha256": "e50e362042c18fcae0843929da54e9f2a68239e016de7274282a62a577adcb94",
+      "synthesis_ms": 646.34,
+      "rtf": 0.403,
+      "utterance_ms": 1602.19,
+      "expected_wake": false,
+      "detected": false,
+      "trigger_minus_end_ms": null,
+      "vad_interrupt_minus_onset_ms": 89.56,
+      "vad_endpoint_minus_end_ms": 681.38,
+      "detector_p95_ms": 1.751,
+      "clip_s": 4.1021875
+    },
+    "hinglish": {
+      "reference": "मेरी meeting का time क्या है?",
+      "voice": "hi_IN-pratham-medium",
+      "wav_sha256": "e0e1689e2ba817f685de403bbafb86e5861357c896e50dce21f94ab4673bcae3",
+      "synthesis_ms": 114.13,
+      "rtf": 0.064,
+      "utterance_ms": 1787.94,
+      "expected_wake": false,
+      "detected": false,
+      "trigger_minus_end_ms": null,
+      "vad_interrupt_minus_onset_ms": 80.56,
+      "vad_endpoint_minus_end_ms": 712.44,
+      "detector_p95_ms": 1.781,
+      "clip_s": 4.2879375
+    }
+  },
+  "wake": {
+    "false_reject_ratio": 0.0,
+    "false_accepts": 0,
+    "negative_seconds": 12.9334375
+  },
+  "stt": {
+    "tiny": {
+      "en": {
+        "text": "Please read my calendar for tomorrow.",
+        "confident": true,
+        "stt_ms": 799.49,
+        "raw_wer": 0.0,
+        "cer": 0.0
+      },
+      "hi": {
+        "text": "Kalka Mosum kaisar hika",
+        "confident": false,
+        "stt_ms": 829.91,
+        "raw_wer": 1.0,
+        "cer": 1.1765
+      },
+      "hinglish": {
+        "text": "Mera matin kattam ka hai.",
+        "confident": false,
+        "stt_ms": 756.56,
+        "raw_wer": 1.0,
+        "cer": 0.7391
+      }
+    },
+    "base": {
+      "en": {
+        "text": "Please read my calendar for tomorrow.",
+        "confident": true,
+        "stt_ms": 1138.27,
+        "raw_wer": 0.0,
+        "cer": 0.0
+      },
+      "hi": {
+        "text": "کل کا موسم کے سر ہی کا",
+        "confident": true,
+        "stt_ms": 897.79,
+        "raw_wer": 1.4,
+        "cer": 1.0
+      },
+      "hinglish": {
+        "text": "میری میٹھن کا تان کیا ہے?",
+        "confident": true,
+        "stt_ms": 923.32,
+        "raw_wer": 1.0,
+        "cer": 1.0
+      }
+    },
+    "small": {
+      "en": {
+        "text": "Please read my calendar for tomorrow.",
+        "confident": true,
+        "stt_ms": 3706.63,
+        "raw_wer": 0.0,
+        "cer": 0.0
+      },
+      "hi": {
+        "text": "कल का मोसम के सरहेगा?",
+        "confident": true,
+        "stt_ms": 2831.05,
+        "raw_wer": 0.6,
+        "cer": 0.1765
+      },
+      "hinglish": {
+        "text": "मेरी मीटिंग का ताम क्या है?",
+        "confident": true,
+        "stt_ms": 3005.45,
+        "raw_wer": 0.3333,
+        "cer": 0.4783
+      }
+    }
+  }
+}

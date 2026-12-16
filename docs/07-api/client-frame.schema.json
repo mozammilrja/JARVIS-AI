@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ClientFrame",
+  "oneOf": [
+    {"type":"object","required":["type","token"],"additionalProperties":false,"properties":{"type":{"const":"auth"},"token":{"type":"string"},"client_window":{"type":"string"}}},
+    {"type":"object","required":["type","topics"],"additionalProperties":false,"properties":{"type":{"const":"subscribe"},"topics":{"type":"array","items":{"type":"string"}}}},
+    {"type":"object","required":["type","conversation_id"],"additionalProperties":false,"properties":{"type":{"const":"chat.cancel"},"conversation_id":{"type":"string"}}},
+    {"type":"object","required":["type","session_id"],"additionalProperties":false,"properties":{"type":{"const":"voice.indicator"},"session_id":{"type":"string"}}},
+    {"type":"object","required":["type"],"additionalProperties":false,"properties":{"type":{"enum":["security.emergency_stop","pong","voice.stop","voice.barge_in"]}}}
+  ]
+}

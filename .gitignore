@@ -33,3 +33,8 @@ Thumbs.db
 # JARVIS dev session secrets (per-boot token) — never commit
 .jarvis/dev/
 *.token
+
+# Offline speech model weights and isolated validation workspaces
+.jarvis/poc/models/
+.jarvis/tmp/
+.artifacts/

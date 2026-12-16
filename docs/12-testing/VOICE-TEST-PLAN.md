@@ -121,6 +121,20 @@ pw-loopback --capture-props='media.class=Audio/Sink node.name=jarvis-test-sink' 
 pytest apps/backend/tests/voice/test_wake_latency.py -m "hardware" --source=jarvis-test-sink
 ```
 
+### 7.1 Reproducing the offline synthetic smoke run
+
+Use the checkout virtual environment. Model setup is a separate networked action that verifies the fixed SHA-256 checksums in `scripts/voice-models.json` and refuses to overwrite existing files. Review the upstream voice/model licenses before distribution.
+
+```bash
+.venv/bin/python -m pip install -e 'apps/backend[dev,voice]'
+.venv/bin/python scripts/setup-voice.py --poc
+.venv/bin/python spikes/poc04_voice.py
+```
+
+The first run on Ubuntu 26.04.1 and Python 3.14 is recorded in `.jarvis/poc/poc04.json`. It contains one positive synthetic wake phrase and three negatives, timing offsets against a 2% peak-amplitude proxy, Silero thresholds, Piper synthesis and raw Whisper WER/CER by model size. The small model had the best Hindi and mixed-script results in this sample, with 60% Hindi raw WER and 33.33% raw mixed-script WER. The Hindi result misses the provisional 30% target. Broader consented corpora and reference hardware remain necessary before any release claims. This run doesn't exercise physical devices, live event delivery, speaker echo cancellation, ambient soak or normalized mixed-script WER.
+
+For use in the application, `.venv/bin/python scripts/setup-voice.py` installs only the small Whisper model and English/Hindi Piper voices into the XDG data directory. Both provisioning modes are opt-in. Neither enables audio capture.
+
 ## 8. Exit Criteria
 
 - **Phase 0 (`POC-04`):** `openWakeWord` ("hey_jarvis" model, ONNX inference) + `Silero VAD` + `faster-whisper` run on Python 3.12 on Ubuntu 24.04 Tier 1 hardware; first latency and WER baseline recorded; `VX-HG` recording plan approved.

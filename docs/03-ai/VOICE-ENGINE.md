@@ -125,6 +125,12 @@ stateDiagram-v2
 | `Faster Whisper` | First utterance | `300 s` (`60 s` on low-RAM) | ~350 MB – 1.5 GB |
 | `Piper` / `Kokoro` | First TTS request | `300 s` | ~80 MB – 400 MB |
 
+### 4.9 Local runtime and wire format
+
+Install the backend `[voice]` extra and PipeWire utilities, plus FFmpeg. Audio runs through `pw-record` and `pw-play` as signed mono PCM on anonymous pipes. This uses native PipeWire policy and avoids a PortAudio dependency. Optional noise suppression uses FFmpeg's FFT denoiser. Install trusted assets below the app data directory in `models/whisper/<id>/` (CTranslate2 model, config, tokenizer and vocabulary), `models/piper/<id>.onnx` with adjacent `.onnx.json`, and optionally `models/wakeword/<id>.onnx`. Select models by basename. The default `hey_jarvis` is bundled with openWakeWord. No application code fetches missing assets. The initial voice implementation uses Piper for both English and Hindi. Install a default profile for each language, or use model names starting with `en_` and `hi_` for automatic selection. Chat receives the final transcript as a local conversation, with tool calls disabled on voice turns.
+
+Control responses and `voice.state.changed` include `state`, `mic_active`, `continuous`, nullable `error`, nullable `session_id`, and `config` per OpenAPI. Status also includes `devices` (id, name, kind input/output) and `models` (arrays of installed whisper, wake and piper identifiers). Profiles are returned in `profiles`. The UI displays an indicator for the entire pending and active session and acknowledges it per WebSocket specification. Use `enable` for continuous opt-in and `stop` to revoke. Opt-in is audited but never reopens the mic across launches. Push-to-talk ends capture on release. A continuous device change requests a fresh acknowledgement. A lost device stops the session until the user restarts it.
+
 ## 5. Data Flow
 
 ```mermaid

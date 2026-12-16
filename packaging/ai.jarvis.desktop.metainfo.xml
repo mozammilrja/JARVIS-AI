@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>ai.jarvis.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>JARVIS AI</name>
+  <summary>Local-first personal AI desktop assistant</summary>
+  <url type="homepage">https://github.com/mozammilrja/JARVIS-AI</url>
+  <description>
+    <p>Chat with local models, search personal notes and documents, manage tasks, and review approvals for desktop actions.</p>
+  </description>
+  <launchable type="desktop-id">jarvis-ai.desktop</launchable>
+  <provides><binary>jarvis-ai</binary></provides>
+</component>

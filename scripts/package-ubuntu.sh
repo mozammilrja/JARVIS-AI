@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
-# Build .deb + AppImage via Tauri bundler (requires build-production prerequisites).
+# Build both Linux artifacts from one staged, relocatable prefix. No install hooks or elevation.
 source "$(dirname "$0")/lib.sh"
-bash "$ROOT/scripts/build-production.sh"
-ls -1 "$ROOT"/apps/desktop/src-tauri/target/release/bundle/deb/*.deb 2>/dev/null || die "no bundles produced"
+cd "$ROOT"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
+for tool in curl mksquashfs dpkg-deb desktop-file-validate appstreamcli; do
+  command -v "$tool" >/dev/null || die "Missing $tool (see docs/13-deployment/UBUNTU-PACKAGING.md)"
+done
+desktop-file-validate packaging/jarvis-ai.desktop
+appstreamcli validate --no-net packaging/ai.jarvis.desktop.metainfo.xml
+bash scripts/build-production.sh
+bash packaging/assemble.sh

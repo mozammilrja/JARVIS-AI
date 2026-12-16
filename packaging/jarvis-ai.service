@@ -1,0 +1,33 @@
+[Unit]
+Description=JARVIS AI desktop assistant (user session)
+PartOf=graphical-session.target
+After=graphical-session-pre.target pipewire.service xdg-desktop-portal.service
+Wants=xdg-desktop-portal.service
+ConditionUser=!root
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/jarvis-ai --start-hidden
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=60s
+TimeoutStopSec=15s
+KillMode=mixed
+WatchdogSec=60s
+UMask=0077
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryHigh=1500M
+MemoryMax=2500M
+TasksMax=512
+CPUWeight=90
+Environment=JARVIS_LAUNCHED_BY=systemd
+
+[Install]
+WantedBy=graphical-session.target

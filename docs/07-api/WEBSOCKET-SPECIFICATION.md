@@ -23,7 +23,9 @@ Define the bidirectional WebSocket protocol (`ws://127.0.0.1:{port}/ws/v1/events
 - **Ping/Pong:** Server emits `ping` every `15s`; missed 2 consecutive pongs triggers clean disconnect and client exponential-backoff reconnect (`250ms` -> `5s` cap).
 - **Client Commands:**
   - `{"type": "chat.cancel", "conversation_id": "..."}`
-  - `{"type": "voice.barge_in"}`
+  - `{"type": "voice.barge_in"}` interrupts playback.
+  - `{"type": "voice.stop"}` revokes listening immediately, including when REST request limits block release.
+  - `{"type": "voice.indicator", "session_id": "<voice session>"}` acknowledges the visible microphone indicator. Only send while visible, within one second of requesting capture and every second thereafter. The first acknowledgement binds that session to this authenticated connection. Losing the connection or three seconds without renewal stops capture. A new capture always requires a new acknowledgement.
   - `{"type": "security.emergency_stop"}`
 
 ## 4. Backpressure & Ordering

@@ -143,6 +143,21 @@ paths:
   /api/v1/voice/control:
     post:
       summary: Control voice listening, PTT, or TTS stop
+      description: Capture requires a fresh WebSocket voice.indicator acknowledgement. Configuration never grants capture consent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [ptt_start, ptt_end, enable, stop, mute, unmute, barge_in, configure]
+                config:
+                  $ref: "#/components/schemas/VoiceConfig"
       responses:
         "200":
           description: Voice control applied
@@ -154,16 +169,40 @@ paths:
           description: Voice profiles
     post:
       summary: Create or update TTS voice profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceProfile"
       responses:
         "201":
           description: Voice profile saved
   /api/v1/vision/capture:
     post:
-      summary: Trigger portal screenshot and OCR/vision analysis
+      summary: Analyze a user-selected PNG or JPEG locally. Live modes fail closed without verified window identity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [capture_mode]
+              additionalProperties: false
+              properties:
+                capture_mode: {type: string, enum: [upload, window, region, fullscreen]}
+                image: {type: string, contentEncoding: base64, maxLength: 1900000}
+                model: {type: string, maxLength: 160}
+                retain_days: {type: integer, minimum: 0, maximum: 30, default: 0}
       responses:
         "200":
           description: Capture and analysis result
   /api/v1/vision/captures:
+    delete:
+      summary: Wipe saved images and analysis
+      responses:
+        "204":
+          description: History cleared
     get:
       summary: List screen capture history
       responses:
@@ -387,6 +426,29 @@ components:
       type: http
       scheme: bearer
   schemas:
+    VoiceConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        input: {type: [string, "null"]}
+        output: {type: [string, "null"]}
+        threshold: {type: number, minimum: 0.3, maximum: 0.8, default: 0.5}
+        wake_model: {type: string, default: hey_jarvis}
+        whisper_model: {type: string, default: small}
+        language: {type: string, enum: [auto, en, hi, hinglish]}
+        noise_suppression: {type: boolean}
+    VoiceProfile:
+      type: object
+      required: [name, voice_model_id]
+      additionalProperties: false
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 80}
+        engine: {type: string, enum: [piper]}
+        voice_model_id: {type: string}
+        language_code: {type: string, enum: [en, hi, hinglish]}
+        speech_speed: {type: number, minimum: 0.75, maximum: 2}
+        is_default: {type: boolean}
     ErrorEnvelope:
       type: object
       required:

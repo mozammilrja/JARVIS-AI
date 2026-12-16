@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=JARVIS AI
+Comment=Local-first AI desktop assistant
+Exec=jarvis-ai
+Icon=jarvis-ai
+Terminal=false
+Categories=Utility;
+StartupWMClass=jarvis-ai

@@ -68,3 +68,6 @@ Summarize all **50 REST API operations** (`/api/v1/*`) defined formally in [`OPE
 ## 3. Related Documents
 
 - [OPENAPI.yaml](OPENAPI.yaml) | [API-ARCHITECTURE.md](API-ARCHITECTURE.md) | [API-ERROR-CATALOG.md](API-ERROR-CATALOG.md) | [API-SECURITY.md](API-SECURITY.md)
+
+### Local setup
+The Settings API accepts the boolean `ui.onboarding_complete` after the final privacy step. Skipping setup grants no access. The setup flow probes desktop capabilities and available models without starting microphone capture.

@@ -24,4 +24,4 @@ Define the local transport architecture linking the Tauri 2 React frontend to th
 
 ## 4. Related Documents
 
-- [REST-API-SPECIFICATION.md](REST-API-SPECIFICATION.md) | [OPENAPI.yaml](OPENAPI.yaml) | [WEBSOCKET-SPECIFICATION.md](WEBSOCKET-SPECIFICATION.md) | [API-SECURITY.md](API-SECURITY.md)
+- [Local Python plugin SDK](PLUGIN-SDK.md) | [REST-API-SPECIFICATION.md](REST-API-SPECIFICATION.md) | [OPENAPI.yaml](OPENAPI.yaml) | [WEBSOCKET-SPECIFICATION.md](WEBSOCKET-SPECIFICATION.md) | [API-SECURITY.md](API-SECURITY.md)
