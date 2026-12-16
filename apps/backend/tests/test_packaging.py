@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import sqlite3
 import threading
 from unittest.mock import Mock
 
@@ -14,6 +15,11 @@ from jarvis.security.keyring import KeyringStore
 
 
 def test_sidecar_check(capsys: pytest.CaptureFixture[str]) -> None:
+    if not hasattr(sqlite3.Connection, "enable_load_extension"):
+        # Release gate: a sidecar on an interpreter that cannot load sqlite-vec must fail the check.
+        with pytest.raises(SystemExit, match="sqlite-vec"):
+            main.main(["--check"])
+        return
     main.main(["--check"])
     result = json.loads(capsys.readouterr().out)
     assert result["sqlite_vec"]

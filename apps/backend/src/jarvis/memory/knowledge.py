@@ -21,7 +21,7 @@ from typing import Any
 from jarvis.db.database import Database
 from jarvis.errors import JarvisError, NotFound, ValidationFailed
 from jarvis.events.bus import EventBus
-from jarvis.memory.retrieval import CANDIDATES, Embedder, find_sensitive, fts_query, rrf_merge, serialize_vec
+from jarvis.memory.retrieval import CANDIDATES, Embedder, blob_knn, find_sensitive, fts_query, rrf_merge, serialize_vec
 from jarvis.security.emergency_stop import EmergencyStop
 from jarvis.security.path_guard import SENSITIVE_NAMES, PathGuard
 from jarvis.util import new_id, now_iso
@@ -273,14 +273,14 @@ class KnowledgeService:
                 " VALUES (?,?,?,?,?,?)",
                 (cid, doc_id, idx, content, max(1, len(content) // 4), "{}"),
             )
-            if vectors and self.db.vec_available:
+            if vectors and self.db.vector_mode:
                 conn.execute(
                     "INSERT INTO document_chunk_embeddings(chunk_id, embedding) VALUES (?, ?)",
                     (cid, serialize_vec(vectors[idx])),
                 )
 
     def _delete_chunks(self, conn: sqlite3.Connection, doc_id: str) -> None:
-        if self.db.vec_available:
+        if self.db.vector_mode:
             conn.execute(
                 "DELETE FROM document_chunk_embeddings WHERE chunk_id IN "
                 "(SELECT id FROM document_chunks WHERE document_id = ?)",
@@ -333,9 +333,12 @@ class KnowledgeService:
                 )
             ]
         vec_ids: list[str] = []
-        if self.db.vec_available:
+        if self.db.vector_mode:
             vecs = await self.embedder.embed([query])
-            if vecs:
+            if vecs and self.db.vector_mode == "blob":
+                rows = await self.db.fetchall("SELECT chunk_id, embedding FROM document_chunk_embeddings")
+                vec_ids = blob_knn([(r["chunk_id"], r["embedding"]) for r in rows], vecs[0], CANDIDATES)
+            elif vecs:
                 vec_ids = [
                     r["chunk_id"]
                     for r in await self.db.fetchall(

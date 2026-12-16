@@ -9,6 +9,8 @@ import struct
 from collections.abc import Sequence
 from typing import Any
 
+import numpy as np
+
 from jarvis.ai.models import ModelService
 from jarvis.ai.providers.base import LLMProvider
 from jarvis.errors import JarvisError
@@ -65,6 +67,22 @@ def fts_query(text: str, max_terms: int = 16) -> str | None:
 
 def serialize_vec(vec: Sequence[float]) -> bytes:
     return struct.pack(f"{len(vec)}f", *vec)
+
+
+def blob_knn(rows: Sequence[Any], query: Sequence[float], k: int) -> list[str]:
+    """NumPy fallback for vec0 KNN (POC-02): rows are (id, float32 blob); L2 distance like vec0."""
+    q = np.asarray(query, dtype=np.float32)
+    ids: list[str] = []
+    vecs: list[Any] = []
+    for rid, blob in rows:
+        v = np.frombuffer(blob, dtype=np.float32)
+        if v.shape == q.shape:
+            ids.append(rid)
+            vecs.append(v)
+    if not vecs:
+        return []
+    dist = ((np.stack(vecs) - q) ** 2).sum(axis=1)
+    return [ids[i] for i in np.argsort(dist, kind="stable")[:k]]
 
 
 def rrf_merge(*rankings: list[str]) -> list[tuple[str, float, list[int]]]:

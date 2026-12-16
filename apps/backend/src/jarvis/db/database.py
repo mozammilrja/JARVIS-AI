@@ -34,6 +34,7 @@ class Database:
         self._conn = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
         self._conn.row_factory = sqlite3.Row
         self.vec_available = self._load_vec()
+        self.vector_mode: str | None = None  # "vec0" | "blob" | None — set by migrate()
         for pragma in (
             "PRAGMA journal_mode=WAL",
             "PRAGMA synchronous=NORMAL",
@@ -151,7 +152,19 @@ class Database:
                     raise
                 done.append(f"{version:04d}_{name}")
                 log.info("applied migration %04d_%s", version, name)
+            self.vector_mode = self._detect_vector_mode()
             return done
+
+    def _detect_vector_mode(self) -> str | None:
+        row = self._conn.execute("SELECT sql FROM sqlite_master WHERE name = 'memory_embeddings'").fetchone()
+        if row is None:
+            return None
+        if "vec0" in (row["sql"] or ""):
+            if self.vec_available:
+                return "vec0"
+            log.warning("database has sqlite-vec tables but the extension is unavailable; vector search disabled")
+            return None
+        return "blob"
 
     def _snapshot_before_migration(self, first_pending: int, keep: int = 5) -> Path:
         """Consistent online copy of the DB taken before schema changes (P01-T004)."""

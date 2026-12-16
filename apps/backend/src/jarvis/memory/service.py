@@ -19,7 +19,7 @@ from typing import Any, Literal
 from jarvis.db.database import Database
 from jarvis.errors import NotFound, PolicyDenied
 from jarvis.events.bus import EventBus
-from jarvis.memory.retrieval import CANDIDATES, Embedder, find_sensitive, fts_query, rrf_merge, serialize_vec
+from jarvis.memory.retrieval import CANDIDATES, Embedder, blob_knn, find_sensitive, fts_query, rrf_merge, serialize_vec
 from jarvis.util import new_id, now_iso
 
 MemoryType = Literal["working", "episodic", "semantic", "procedural"]
@@ -86,7 +86,7 @@ class MemoryService:
                     status,
                 ),
             )
-            if vecs and self.db.vec_available:
+            if vecs and self.db.vector_mode:
                 conn.execute(
                     "INSERT INTO memory_embeddings(memory_id, embedding) VALUES (?, ?)", (mid, serialize_vec(vecs[0]))
                 )
@@ -116,7 +116,7 @@ class MemoryService:
         def tx(conn: sqlite3.Connection) -> None:
             cols = ", ".join(f"{k} = ?" for k in fields)
             conn.execute(f"UPDATE memories SET {cols} WHERE id = ?", (*fields.values(), mid))  # noqa: S608 — keys allowlisted
-            if "content" in fields and self.db.vec_available:
+            if "content" in fields and self.db.vector_mode:
                 conn.execute("DELETE FROM memory_embeddings WHERE memory_id = ?", (mid,))
                 if vecs:
                     conn.execute(
@@ -138,7 +138,7 @@ class MemoryService:
         def tx(conn: sqlite3.Connection) -> int:
             n = 0
             for mid in ids:
-                if self.db.vec_available:
+                if self.db.vector_mode:
                     conn.execute("DELETE FROM memory_embeddings WHERE memory_id = ?", (mid,))
                 n += conn.execute("DELETE FROM memories WHERE id = ?", (mid,)).rowcount
             return n
@@ -210,9 +210,12 @@ class MemoryService:
                 )
             ]
         vec_ids: list[str] = []
-        if self.db.vec_available:
+        if self.db.vector_mode:
             vecs = await self.embedder.embed([query])
-            if vecs:
+            if vecs and self.db.vector_mode == "blob":
+                rows = await self.db.fetchall("SELECT memory_id, embedding FROM memory_embeddings")
+                vec_ids = blob_knn([(r["memory_id"], r["embedding"]) for r in rows], vecs[0], CANDIDATES)
+            elif vecs:
                 vec_ids = [
                     r["memory_id"]
                     for r in await self.db.fetchall(

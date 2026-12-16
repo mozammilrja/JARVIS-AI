@@ -246,3 +246,28 @@ def test_auto_extract_setting(client: TestClient, provider) -> None:  # type: ig
     assert client.get("/api/v1/memories", params={"status": "proposed"}).json()["memories"][0]["content"] == (
         "User lives in Pune"
     )
+
+
+def test_vector_search_numpy_fallback_without_sqlite_vec(settings, provider, platform, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """POC-02: when sqlite-vec cannot load, embeddings go to plain BLOB tables and are searched with NumPy."""
+    from jarvis.app import build_services, create_app
+    from jarvis.db.database import Database
+    from tests.conftest import TOKEN
+
+    monkeypatch.setattr(Database, "_load_vec", lambda self: False)
+    svc = build_services(settings, provider=provider, platform=platform)
+    assert svc.db.vec_available is False and svc.db.vector_mode == "blob"
+    app = create_app(settings, TOKEN, services=svc, start_background=False)
+    with TestClient(app, base_url="http://127.0.0.1:8000") as c:
+        c.headers["Authorization"] = f"Bearer {TOKEN}"
+        mid = c.post("/api/v1/memories", json={"content": "User prefers metric units for weather"}).json()["id"]
+        c.post("/api/v1/memories", json={"content": "Deploys happen on Fridays"})
+        hits = c.post("/api/v1/memories/search", json={"query": "which units for weather?"}).json()["results"]
+        assert hits[0]["id"] == mid and "vector" in hits[0]["matched_by"]
+        # semantic-only match (no shared FTS term) still found through the vector path
+        hits = c.post("/api/v1/memories/search", json={"query": "metric"}).json()["results"]
+        assert hits and hits[0]["id"] == mid
+        count = "SELECT COUNT(*) AS n FROM memory_embeddings WHERE memory_id = ?"
+        assert svc.db.fetchone_sync(count, (mid,))["n"] == 1
+        c.delete(f"/api/v1/memories/{mid}")
+        assert svc.db.fetchone_sync(count, (mid,))["n"] == 0
