@@ -55,7 +55,7 @@ Derived from [CLAUDE.md](../../CLAUDE.md) ยง8 and [AGENTS.md](../../AGENTS.md) ย
 | :--- | :--- |
 | Phases `VERIFIED` | 0 / 11 |
 | Tasks `VERIFIED` | 0 / 167 |
-| Tasks `IMPLEMENTED` (local tests pass; CI run pending) | 24 / 167 |
+| Tasks `IMPLEMENTED` (local + [CI](https://github.com/mozammilrja/JARVIS-AI/actions/runs/49735798476) green; `TESTED` promotion awaits per-requirement test mapping) | 24 / 167 |
 | Tasks `IN_PROGRESS` / `BLOCKED` | 23 / 7 |
 | Requirements `VERIFIED` | 0 / 178 |
 | POC gates resolved | 4 / 7 (`POC-02`, `POC-03`, `POC-05`, `POC-07`; `POC-06` Python only) |
@@ -333,7 +333,7 @@ Derived from [CLAUDE.md](../../CLAUDE.md) ยง8 and [AGENTS.md](../../AGENTS.md) ย
 | Date | Change | Author |
 | :--- | :--- | :--- |
 | โ€” | Tracker baseline created with all phases, modules and tasks `NOT_STARTED` | Documentation baseline |
-| 2026-12-16 | Phase 0 POCs run (4/7 Go); backend foundation, AI core, desktop/system tools and web UI implemented; statuses capped at `IMPLEMENTED` until CI runs; Tauri/voice `BLOCKED` on sudo-installed packages | Implementation agent |
+| 2026-12-16 | Phase 0 POCs run (4/7 Go); backend foundation, AI core, desktop/system tools and web UI implemented; statuses capped at `IMPLEMENTED` until tests are mapped per requirement; Tauri/voice `BLOCKED` on sudo-installed packages | Implementation agent |
 
 ## 9. Related Documents
 
