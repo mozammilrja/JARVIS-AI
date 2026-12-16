@@ -32,7 +32,10 @@ export function Layout() {
     <div className="grid h-full grid-cols-[232px_1fr] grid-rows-[56px_1fr]">
       <header className="col-span-2 flex items-center justify-between border-b border-line bg-surface px-4">
         <div className="flex items-center gap-3">
-          <div className="size-6 rounded-full border-2 border-cyan shadow-[0_0_12px] shadow-cyan/40" aria-hidden />
+          <div
+            className="size-6 rounded-full border-2 border-cyan shadow-[0_0_12px] shadow-cyan/40"
+            aria-hidden
+          />
           <span className="font-mono text-sm font-semibold tracking-[0.3em]">JARVIS</span>
           <StatusPill />
         </div>
@@ -61,7 +64,9 @@ export function Layout() {
               >
                 <n.icon className="size-4" />
                 <span className="flex-1">{n.label}</span>
-                {n.to === "/security/approvals" && pendingCount > 0 ? <Badge tone="warn">{pendingCount}</Badge> : null}
+                {n.to === "/security/approvals" && pendingCount > 0 ? (
+                  <Badge tone="warn">{pendingCount}</Badge>
+                ) : null}
               </NavLink>
             ))}
           </div>

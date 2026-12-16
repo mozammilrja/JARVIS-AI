@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
 
-export function Page({ title, subtitle, actions, children }: { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode }) {
+export function Page({
+  title,
+  subtitle,
+  actions,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
       <div className="flex items-end justify-between gap-4">

@@ -46,7 +46,10 @@ export function CommandPalette() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/70 pt-[15vh]" onClick={() => setOpen(false)}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/70 pt-[15vh]"
+      onClick={() => setOpen(false)}
+    >
       <div
         role="dialog"
         aria-label="Command palette"
@@ -90,7 +93,9 @@ export function CommandPalette() {
               <span className="font-mono text-[10px] text-muted">{r.section}</span>
             </li>
           ))}
-          {results.length === 0 ? <li className="px-3 py-6 text-center text-sm text-muted">No matches</li> : null}
+          {results.length === 0 ? (
+            <li className="px-3 py-6 text-center text-sm text-muted">No matches</li>
+          ) : null}
         </ul>
       </div>
     </div>

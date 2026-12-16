@@ -7,7 +7,10 @@ export function Spinner({ className }: { className?: string }) {
     <span
       role="status"
       aria-label="Loading"
-      className={cn("inline-block size-4 animate-spin rounded-full border-2 border-cyan/30 border-t-cyan", className)}
+      className={cn(
+        "inline-block size-4 animate-spin rounded-full border-2 border-cyan/30 border-t-cyan",
+        className,
+      )}
     />
   );
 }
@@ -35,7 +38,9 @@ export function StatePanel({ icon, title, description, action, tone = "neutral",
         className,
       )}
     >
-      {icon ? <div className={cn("text-muted [&_svg]:size-6", tone === "danger" && "text-danger")}>{icon}</div> : null}
+      {icon ? (
+        <div className={cn("text-muted [&_svg]:size-6", tone === "danger" && "text-danger")}>{icon}</div>
+      ) : null}
       <p className="text-sm font-medium text-fg">{title}</p>
       {description ? <div className="max-w-md text-sm text-muted">{description}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}

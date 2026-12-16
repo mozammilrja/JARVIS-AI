@@ -16,7 +16,12 @@ export function EmergencyStopButton() {
     setBusy(true);
     try {
       if (!eventSocket.send({ type: "security.emergency_stop" })) {
-        setEstop(await api<EmergencyStopStatus>("/security/emergency-stop", { method: "POST", json: { action: "engage" } }));
+        setEstop(
+          await api<EmergencyStopStatus>("/security/emergency-stop", {
+            method: "POST",
+            json: { action: "engage" },
+          }),
+        );
       }
     } finally {
       setBusy(false);
@@ -31,7 +36,12 @@ export function EmergencyStopButton() {
     );
   }
   return (
-    <Button variant="danger" onClick={() => void engage()} disabled={busy} aria-keyshortcuts="Control+Shift+Escape">
+    <Button
+      variant="danger"
+      onClick={() => void engage()}
+      disabled={busy}
+      aria-keyshortcuts="Control+Shift+Escape"
+    >
       <OctagonX /> Emergency Stop
     </Button>
   );

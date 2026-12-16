@@ -33,7 +33,19 @@ export const NAV: NavItem[] = [
   { to: "/security", label: "Security Posture", icon: ShieldCheck, screen: "SCR-077", section: "Security" },
   { to: "/security/approvals", label: "Approvals", icon: ListChecks, screen: "SCR-078", section: "Security" },
   { to: "/security/audit", label: "Audit Log", icon: ScrollText, screen: "SCR-079", section: "Security" },
-  { to: "/security/sandbox", label: "Apps & Folders", icon: AppWindow, screen: "SCR-080", section: "Security" },
-  { to: "/security/emergency-stop", label: "Emergency Stop", icon: OctagonX, screen: "SCR-081", section: "Security" },
+  {
+    to: "/security/sandbox",
+    label: "Apps & Folders",
+    icon: AppWindow,
+    screen: "SCR-080",
+    section: "Security",
+  },
+  {
+    to: "/security/emergency-stop",
+    label: "Emergency Stop",
+    icon: OctagonX,
+    screen: "SCR-081",
+    section: "Security",
+  },
   { to: "/settings", label: "Settings", icon: Settings, screen: "SCR-082", section: "Settings" },
 ];

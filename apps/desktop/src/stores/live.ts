@@ -44,7 +44,9 @@ export const useLive = create<LiveState>((set) => ({
           return { metrics: m, metricsHistory: hist.slice(-HISTORY) };
         }
         case "chat.stream.started":
-          return cid ? { streams: { ...s.streams, [cid]: { messageId: p.message_id as string, text: "", tools: [] } } } : {};
+          return cid
+            ? { streams: { ...s.streams, [cid]: { messageId: p.message_id as string, text: "", tools: [] } } }
+            : {};
         case "chat.stream.delta": {
           const cur = cid ? s.streams[cid] : undefined;
           if (!cid || !cur) return {};
@@ -53,7 +55,9 @@ export const useLive = create<LiveState>((set) => ({
         case "chat.tool.started": {
           const cur = cid ? s.streams[cid] : undefined;
           if (!cid || !cur) return {};
-          return { streams: { ...s.streams, [cid]: { ...cur, tools: [...cur.tools, { tool: p.tool as string }] } } };
+          return {
+            streams: { ...s.streams, [cid]: { ...cur, tools: [...cur.tools, { tool: p.tool as string }] } },
+          };
         }
         case "chat.tool.finished": {
           const cur = cid ? s.streams[cid] : undefined;
@@ -71,7 +75,10 @@ export const useLive = create<LiveState>((set) => ({
           void _done;
           const err = p.error as { message?: string } | undefined;
           const toasts = err
-            ? [...s.toasts, { id: e.id, title: "Generation failed", body: err.message, tone: "danger" as const }]
+            ? [
+                ...s.toasts,
+                { id: e.id, title: "Generation failed", body: err.message, tone: "danger" as const },
+              ]
             : s.toasts;
           return { streams: rest, toasts };
         }
@@ -79,7 +86,12 @@ export const useLive = create<LiveState>((set) => ({
           return {
             toasts: [
               ...s.toasts,
-              { id: e.id, title: "Approval required", body: p.action_summary as string, tone: "warn" as const },
+              {
+                id: e.id,
+                title: "Approval required",
+                body: p.action_summary as string,
+                tone: "warn" as const,
+              },
             ],
           };
         case "system.alert.triggered":

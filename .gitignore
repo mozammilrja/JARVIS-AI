@@ -29,3 +29,7 @@ apps/desktop/src-tauri/target/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# JARVIS dev session secrets (per-boot token) — never commit
+.jarvis/dev/
+*.token

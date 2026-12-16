@@ -187,8 +187,18 @@ export interface ReadyStatus {
   version: string;
   started_at: string;
   database: { path: string; vector_search: boolean };
-  ai: { provider: string; online: boolean; version?: string; loaded_models?: { name: string; size_mb: number; vram_mb: number }[] };
-  platform: { platform: string; session_type?: string; desktop?: string; capabilities: Record<string, boolean> };
+  ai: {
+    provider: string;
+    online: boolean;
+    version?: string;
+    loaded_models?: { name: string; size_mb: number; vram_mb: number }[];
+  };
+  platform: {
+    platform: string;
+    session_type?: string;
+    desktop?: string;
+    capabilities: Record<string, boolean>;
+  };
   emergency_stop: EmergencyStopStatus;
   tools_registered: number;
   keyring_available: boolean;

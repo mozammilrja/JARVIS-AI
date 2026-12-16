@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { api } from "../lib/api-client";
 import { keys, queryClient } from "../lib/query";
@@ -15,7 +15,10 @@ function EventBridge() {
   useEffect(() => {
     const offStatus = eventSocket.onStatus((st) => {
       setWsStatus(st);
-      if (st === "open") void api<EmergencyStopStatus>("/security/emergency-stop").then(setEstop).catch(() => undefined);
+      if (st === "open")
+        void api<EmergencyStopStatus>("/security/emergency-stop")
+          .then(setEstop)
+          .catch(() => undefined);
     });
     const off = eventSocket.subscribe((e) => {
       handle(e);
@@ -43,10 +46,24 @@ function EventBridge() {
   return null;
 }
 
+/** Applies the persisted theme to <html data-theme> (DOM sync only). */
+function ThemeSync() {
+  const settings = useQuery({
+    queryKey: keys.settings,
+    queryFn: () => api<Record<string, unknown>>("/settings"),
+  });
+  const theme = settings.data?.["ui.theme"] === "light" ? "light" : "dark";
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  return null;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <EventBridge />
+      <ThemeSync />
       {children}
     </QueryClientProvider>
   );

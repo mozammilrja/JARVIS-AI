@@ -5,7 +5,15 @@ import type { ReactNode } from "react";
 import { ApiRequestError } from "../../lib/api-client";
 
 /** Renders Loading / Error / Permission states for a query; children render on success (UI-008). */
-export function QueryState<T>({ query, children, rows = 3 }: { query: UseQueryResult<T>; children: (data: T) => ReactNode; rows?: number }) {
+export function QueryState<T>({
+  query,
+  children,
+  rows = 3,
+}: {
+  query: UseQueryResult<T>;
+  children: (data: T) => ReactNode;
+  rows?: number;
+}) {
   if (query.isPending) {
     return (
       <div className="flex flex-col gap-2" aria-busy>
@@ -25,7 +33,9 @@ export function QueryState<T>({ query, children, rows = 3 }: { query: UseQueryRe
         tone={denied ? "warn" : "danger"}
         icon={offline ? <WifiOff /> : denied ? <Lock /> : <AlertTriangle />}
         title={offline ? "Service unavailable" : denied ? "Not permitted" : "Something went wrong"}
-        description={<span className="font-mono text-xs">{api ? `${api.code}: ${api.message}` : String(err)}</span>}
+        description={
+          <span className="font-mono text-xs">{api ? `${api.code}: ${api.message}` : String(err)}</span>
+        }
         action={
           <Button size="sm" onClick={() => void query.refetch()}>
             Retry

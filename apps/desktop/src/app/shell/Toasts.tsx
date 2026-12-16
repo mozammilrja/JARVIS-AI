@@ -14,7 +14,10 @@ export function Toasts() {
   }, [toasts, dismiss]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2"
+    >
       {toasts.slice(-4).map((t) => (
         <div
           key={t.id}
