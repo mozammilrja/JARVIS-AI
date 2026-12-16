@@ -21,6 +21,7 @@ from jarvis.ai.models import ModelService
 from jarvis.ai.providers.base import LLMProvider
 from jarvis.ai.providers.ollama import OllamaProvider
 from jarvis.ai.tools.builtin.core import register_core_tools
+from jarvis.ai.tools.builtin.memory import register_memory_tools
 from jarvis.ai.tools.context import ToolContext
 from jarvis.ai.tools.executor import ToolExecutor
 from jarvis.ai.tools.registry import ToolRegistry
@@ -29,6 +30,10 @@ from jarvis.db.database import Database
 from jarvis.desktop.platform import PlatformAdapter, detect_platform
 from jarvis.errors import JarvisError
 from jarvis.events.bus import EventBus
+from jarvis.memory.extraction import MemoryExtractor
+from jarvis.memory.knowledge import KnowledgeService
+from jarvis.memory.retrieval import Embedder
+from jarvis.memory.service import MemoryService
 from jarvis.security.approvals import ApprovalEngine
 from jarvis.security.audit import AuditLog
 from jarvis.security.auth import SecurityMiddleware
@@ -58,6 +63,9 @@ class Services:
     models: ModelService
     chat: ChatService
     keyring: KeyringStore
+    memory: MemoryService
+    knowledge: KnowledgeService
+    extractor: MemoryExtractor
     started_at: str
     ready: bool = False
 
@@ -77,7 +85,10 @@ def build_services(
     monitor = SystemMonitor(db, bus, settings.metrics_interval_s, settings.metrics_persist_every)
     registry = ToolRegistry()
     register_core_tools(registry)
+    register_memory_tools(registry)
     provider = provider or OllamaProvider(settings.ollama_url)
+
+    holder: dict[str, Services] = {}
 
     def ctx_factory(cid: str, actor: str) -> ToolContext:
         return ToolContext(
@@ -89,12 +100,23 @@ def build_services(
             path_guard=path_guard,
             platform=platform,
             monitor=monitor,
+            services=holder.get("svc"),
         )
 
     executor = ToolExecutor(registry, approvals, audit, estop, ctx_factory)
     models = ModelService(db, provider)
-    chat = ChatService(db, bus, provider, registry, executor, estop, models)
-    return Services(
+    embedder = Embedder(provider, models)
+    memory = MemoryService(db, bus, embedder)
+    knowledge = KnowledgeService(db, bus, embedder, path_guard, estop)
+    chat = ChatService(db, bus, provider, registry, executor, estop, models, memory)
+    extractor = MemoryExtractor(db, provider, models, memory)
+
+    async def auto_extract(cid: str) -> None:
+        if await models.get_setting("memory.auto_extract", False):
+            await extractor.propose(cid)
+
+    chat.post_turn_hooks.append(auto_extract)
+    svc = Services(
         settings=settings,
         db=db,
         bus=bus,
@@ -110,8 +132,13 @@ def build_services(
         models=models,
         chat=chat,
         keyring=KeyringStore(),
+        memory=memory,
+        knowledge=knowledge,
+        extractor=extractor,
         started_at=now_iso(),
     )
+    holder["svc"] = svc
+    return svc
 
 
 async def load_persisted_state(svc: Services) -> None:
@@ -207,9 +234,9 @@ def create_app(
             },
         )
 
-    from jarvis.api.routes import ai, chat, desktop, security, system, tools, ws
+    from jarvis.api.routes import ai, chat, desktop, memory, security, system, tools, ws
 
-    for module in (system, chat, ai, desktop, security, tools):
+    for module in (system, chat, ai, desktop, security, tools, memory):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(ws.router)
 

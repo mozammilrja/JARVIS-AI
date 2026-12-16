@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import math
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -27,12 +29,17 @@ class FakeProvider(LLMProvider):
         self.script: list[list[ChatChunk]] = []
         self.calls: list[dict[str, Any]] = []
         self.delay = 0.0
+        self.embed_calls = 0
+        self.embed_offline = False
 
     async def health(self) -> dict[str, Any]:
         return {"online": True, "version": "fake", "loaded_models": []}
 
     async def list_models(self) -> list[ModelInfo]:
-        return [ModelInfo(name="qwen2.5:3b", provider_id="fake", capabilities=("completion", "tools"))]
+        return [
+            ModelInfo(name="qwen2.5:3b", provider_id="fake", capabilities=("completion", "tools")),
+            ModelInfo(name="nomic-embed-text:latest", provider_id="fake", capabilities=("embedding",)),
+        ]
 
     async def chat_stream(
         self,
@@ -51,7 +58,20 @@ class FakeProvider(LLMProvider):
             yield chunk
 
     async def embed(self, model: str, texts: list[str]) -> list[list[float]]:
-        return [[0.0] * 768 for _ in texts]
+        """Deterministic hashed bag-of-words vectors (unit length) so vector search is testable."""
+        self.embed_calls += 1
+        if self.embed_offline:
+            from jarvis.errors import ProviderOffline
+
+            raise ProviderOffline("fake offline")
+        out = []
+        for t in texts:
+            v = [0.0] * 768
+            for w in t.lower().split():
+                v[int(hashlib.sha256(w.strip(".,!?").encode()).hexdigest(), 16) % 768] += 1.0
+            n = math.sqrt(sum(x * x for x in v)) or 1.0
+            out.append([x / n for x in v])
+        return out
 
     async def unload(self, model: str) -> None:
         return None

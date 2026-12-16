@@ -25,7 +25,9 @@ def _wait_done(client: TestClient, cid: str, timeout: float = 5.0) -> dict:  # t
 
 def test_migrations_idempotent_and_checksummed(tmp_path) -> None:  # type: ignore[no-untyped-def]
     db = Database(tmp_path / "x.db")
-    assert db.migrate() == ["0001_initial", "0002_indexes_fts", "0003_audit_hash_chain"]
+    applied = db.migrate()
+    assert applied[:3] == ["0001_initial", "0002_indexes_fts", "0003_audit_hash_chain"]
+    assert applied == sorted(applied) and len(applied) == len(set(applied))
     assert db.migrate() == []
     db.execute_sync("UPDATE schema_migrations SET checksum = 'x' WHERE version = 1")
     with pytest.raises(RuntimeError, match="modified"):

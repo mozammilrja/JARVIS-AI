@@ -19,6 +19,8 @@ SETTINGS_WRITABLE = {
     "ui.theme": str,
     "ui.reduced_motion": bool,
     "hardware.vram_mb": int,
+    "memory.auto_extract": bool,
+    "memory.embedding_model": str,
 }
 
 

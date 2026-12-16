@@ -12,6 +12,7 @@ dependencies = [
   "sqlite-vec>=0.1.6",
   "secretstorage>=3.3",
   "numpy>=1.26",
+  "pypdf>=5.0",
 ]
 
 [project.optional-dependencies]

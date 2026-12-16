@@ -1,0 +1,6 @@
+{'index_s': 44.8, 'embed_model': 'nomic-embed-text:latest', 'chunks': 1502, 'vectors': 1502, 'reindex_unchanged_s': 0.04, 'reindex': {'indexed': 0, 'skipped': 151, 'removed': 0}}
+{'scanned': 151, 'indexed': 151, 'failed': 0}
+17 ms How is the audit log made tamper evident? -> ['AUDIT-LOGGING.md', 'SECURITY-TEST-PLAN.md', 'SECRET-MANAGEMENT.md']
+17 ms Which model runs on a 4GB GPU? -> ['HARDWARE-REQUIREMENTS.md', 'HARDWARE-REQUIREMENTS.md', 'TROUBLESHOOTING.md']
+15 ms what happens when emergency stop is pressed -> ['SCREEN-INVENTORY.md', 'VOICE-ENGINE.md', 'EMERGENCY-STOP.md']
+17 ms sqlite vector extension fallback -> ['ADR-003-SQLITE.md', 'VECTOR-SEARCH.md', 'ADR-003-SQLITE.md']

@@ -25,3 +25,4 @@ class ToolContext:
     platform: PlatformAdapter
     monitor: SystemMonitor
     extras: dict[str, Any] | None = None
+    services: Any = None  # jarvis.app.Services (feature services for domain tools)
