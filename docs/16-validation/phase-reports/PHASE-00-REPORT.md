@@ -8,12 +8,12 @@
 
 | POC | Outcome | Evidence |
 | :--- | :--- | :--- |
-| `POC-01` Tauri orb + sidecar | **Blocked** (backend half works) | [POC-IMPLEMENTATION-REPORT](../poc/POC-IMPLEMENTATION-REPORT.md) |
+| `POC-01` Tauri orb + sidecar | **Go (sidecar, `POC-01b`)**; orb window spike pending | [POC-IMPLEMENTATION-REPORT](../poc/POC-IMPLEMENTATION-REPORT.md) |
 | `POC-02` `sqlite-vec` hybrid | **Go** | `.jarvis/poc/poc02.json` |
 | `POC-03` Portals / AT-SPI | **Go-with-fallback** | `.jarvis/poc/poc03-portals.txt` |
-| `POC-04` Voice latency | **Blocked** | — |
+| `POC-04` Voice latency | Not yet run (prerequisites now installed) | — |
 | `POC-05` Local LLM | **Go** | `.jarvis/poc/poc05.json` |
-| `POC-06` Keyring | **Go (Python)**, Rust half blocked | `.jarvis/poc/poc06-keyring.txt` |
+| `POC-06` Keyring | **Go (Python)**, Rust half not yet run | `.jarvis/poc/poc06-keyring.txt` |
 | `POC-07` Developer CLIs | **Go** | `.jarvis/poc/poc07-devcli.txt` |
 
 ## 2. Deviation: Work Started Ahead of the Gate
@@ -39,7 +39,9 @@ No task beyond `IMPLEMENTED` is claimed. No requirement is claimed as `VERIFIED`
 - **Command Palette shortcut:** `Ctrl+K`, because `Ctrl+Space` conflicts with input-method switching.
 - **Audit log:** made tamper-evident with a SHA-256 hash chain. This addresses `SEC-012`.
 
-## 5. Blockers — These Need the User (`sudo`)
+## 5. Blockers — Resolved 2026-12-16
+
+The user installed the packages below and the Rust toolchain (rustc 1.100.1). The commands are kept for reproducing the setup:
 
 ```bash
 sudo apt install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \

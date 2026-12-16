@@ -133,10 +133,10 @@ The phase exits only when **every** check below is satisfied and evidenced (CI r
 
 | POC ID | Question Answered | Pass Threshold (Design Target) | Fallback if Failed | Referenced In |
 | :--- | :--- | :--- | :--- | :--- |
-| `POC-01` | Does a Tauri 2 transparent orb + sidecar boot work on GNOME 46 Wayland and X11? | Orb renders without artifacts; sidecar `/ready` within cold-start budget (`< 3.0 s` target) | Solid-surface orb; `WEBKIT_DISABLE_DMABUF_RENDERER=1` | [ADR-002](../15-decisions/ADR-002-TAURI.md), [VOICE-OVERLAY.md](../08-ui-ux/VOICE-OVERLAY.md), [DESKTOP-ARCHITECTURE.md](../02-architecture/DESKTOP-ARCHITECTURE.md) |
+| `POC-01` | Tier 2 | Wayland | Sidecar: release shell → backend ready 0.89–1.18 s, token over stdin, crash restart OK; idle PSS 339 MB (target 300); orb window not yet tested | Go (`POC-01b`) / pending (`POC-01a`) | 2026-12-16 | [POC-BENCHMARK-REPORT](../16-validation/poc/POC-BENCHMARK-REPORT.md) §4 |
 | `POC-02` | Can Python 3.12 load `sqlite-vec` reliably? | Extension loads in system + `uv` Python; hybrid query works | NumPy cosine `VectorStoreAdapter` (`< 10k` vectors) | [ADR-003](../15-decisions/ADR-003-SQLITE.md), [VECTOR-SEARCH.md](../06-database/VECTOR-SEARCH.md) |
 | `POC-03` | Which XDG portals work on Ubuntu 24.04 GNOME 46? | Capability matrix recorded for `Screenshot`, `ScreenCast`/`RestoreToken`, `RemoteDesktop`, `GlobalShortcuts`, AT-SPI | Capability flags + degraded UI paths | [ADR-007](../15-decisions/ADR-007-CROSS-PLATFORM.md), [WAYLAND-INTEGRATION.md](../04-desktop/WAYLAND-INTEGRATION.md), [COMPUTER-CONTROL.md](../04-desktop/COMPUTER-CONTROL.md) |
-| `POC-04` | Is the offline voice pipeline fast enough? | Wake `< 500 ms` (`PERF-006`), barge-in stop `< 200 ms` (`AC-VOICE-02`) | Smaller STT, Push-to-Talk default, Tier 2 recommendation | [TECHNOLOGY-STACK.md](../02-architecture/TECHNOLOGY-STACK.md) |
+| `POC-04` | — | — | Prerequisites installed; not yet run | `IN_PROGRESS` | — | — |
 | `POC-05` | Is local LLM latency/tool-call validity acceptable per tier? | TTFT and tool-JSON validity recorded per model/tier | `qwen2.5:3b` on Tier 1; consent-gated cloud | [ADR-004](../15-decisions/ADR-004-HYBRID-AI.md), [HARDWARE-REQUIREMENTS.md](../13-deployment/HARDWARE-REQUIREMENTS.md) |
 | `POC-06` | Is `libsecret` usable from Rust and Python? | Read/write works; locked keyring prompts cleanly | Block cloud features until keyring available | [SECRET-MANAGEMENT.md](../09-security/SECRET-MANAGEMENT.md) |
 | `POC-07` | Which developer CLI capabilities actually exist? | `--help` snapshots captured per installed tool | `fallback_only` adapter mode | [DEVELOPER-AGENT.md](../05-developer/DEVELOPER-AGENT.md) |
@@ -145,10 +145,10 @@ The phase exits only when **every** check below is satisfied and evidenced (CI r
 
 | POC ID | Hardware Tier | Session | Measured Result | Outcome | Date | Evidence |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POC-01` | Tier 2 | Wayland | Backend half: `/ready` in 0.49 s, RSS 87.2 MB; Tauri not built | `BLOCKED` | 2026-12-16 | [PHASE-00-REPORT](../16-validation/phase-reports/PHASE-00-REPORT.md) §5 |
+| `POC-01` | Tier 2 | Wayland | Sidecar: release shell → backend ready 0.89–1.18 s, token over stdin, crash restart OK; idle PSS 339 MB (target 300); orb window not yet tested | Go (`POC-01b`) / pending (`POC-01a`) | 2026-12-16 | [POC-BENCHMARK-REPORT](../16-validation/poc/POC-BENCHMARK-REPORT.md) §4 |
 | `POC-02` | Tier 2 | Wayland | 100k vectors hybrid p50 71.8 ms (10k: 7.5 ms); Hindi FTS OK; WAL | Go | 2026-12-16 | `.jarvis/poc/poc02.json` |
 | `POC-03` | Tier 2 | Wayland | Screenshot v2, ScreenCast v5, RemoteDesktop v2, GlobalShortcuts v1; AT-SPI bus present; Shell.Eval denied | Go-with-fallback | 2026-12-16 | `.jarvis/poc/poc03-portals.txt` |
-| `POC-04` | — | — | Voice stack + `ffmpeg` not installed | `BLOCKED` | — | — |
+| `POC-04` | — | — | Prerequisites installed; not yet run | `IN_PROGRESS` | — | — |
 | `POC-05` | Tier 2 (Vulkan, 4 GB) | Wayland | `qwen2.5:3b` TTFT 137 ms, 30 tok/s, tool JSON 5/5; `1.5b` 219 ms, 56.5 tok/s, 5/5 | Go | 2026-12-16 | `.jarvis/poc/poc05.json` |
 | `POC-06` | Tier 2 | Wayland | Python SecretStorage round trip 20.8 ms; Rust not built | Go (Python) / `BLOCKED` (Rust) | 2026-12-16 | `.jarvis/poc/poc06-keyring.txt` |
 | `POC-07` | Tier 2 | Wayland | claude, codex, cursor, code, antigravity, agy, git, docker snapshots | Go | 2026-12-16 | `.jarvis/poc/poc07-devcli.txt` |

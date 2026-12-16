@@ -46,6 +46,31 @@ function EventBridge() {
   return null;
 }
 
+/**
+ * Tauri only: the shell restarts a crashed backend on a new port with a new token
+ * (or gives up after repeated failures). Reloading drops the cached session so the
+ * UI re-resolves it over IPC and shows the shell error if the backend failed.
+ */
+function ShellBridge() {
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let disposed = false;
+    const unlisteners: Array<() => void> = [];
+    void import("@tauri-apps/api/event").then(async ({ listen }) => {
+      for (const name of ["backend://restarted", "backend://failed"]) {
+        const un = await listen(name, () => window.location.reload());
+        if (disposed) un();
+        else unlisteners.push(un);
+      }
+    });
+    return () => {
+      disposed = true;
+      unlisteners.forEach((un) => un());
+    };
+  }, []);
+  return null;
+}
+
 /** Applies the persisted theme to <html data-theme> (DOM sync only). */
 function ThemeSync() {
   const settings = useQuery({
@@ -62,6 +87,7 @@ function ThemeSync() {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
+      <ShellBridge />
       <EventBridge />
       <ThemeSync />
       {children}

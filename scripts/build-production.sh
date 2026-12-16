@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Production build: frontend bundle + Tauri release binary. Fails clearly if prerequisites are missing.
+# Production build: Tauri release binary + .deb (frontend is built by Tauri's beforeBuildCommand).
+# Note: the Python backend is not yet bundled as a sidecar binary; the installed app
+# locates it via JARVIS_BACKEND_PYTHON or a `jarvis-backend` executable next to the shell.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
-npm --workspace @jarvis/desktop run build
-command -v cargo >/dev/null || die "Rust toolchain missing — desktop binary cannot be built (see setup-dev.sh output)."
-pkg-config --exists webkit2gtk-4.1 || die "libwebkit2gtk-4.1-dev missing — desktop binary cannot be built."
-[[ -f apps/desktop/src-tauri/Cargo.toml ]] || die "apps/desktop/src-tauri is not scaffolded yet (Phase 1 task P01 Tauri shell)."
-npm --workspace @jarvis/desktop run tauri build
+command -v cargo >/dev/null || die "Rust toolchain missing — run: curl https://sh.rustup.rs -sSf | sh"
+pkg-config --exists webkit2gtk-4.1 || die "libwebkit2gtk-4.1-dev missing — see scripts/setup-dev.sh."
+[[ -f apps/desktop/src-tauri/Cargo.toml ]] || die "apps/desktop/src-tauri missing."
+npm --workspace @jarvis/desktop run tauri -- build --bundles deb
