@@ -41,6 +41,9 @@ def repo(tmp_path: Path) -> Path:
     (root / "web.ts").write_text("export function hello() {}\nexport class Api {}\n")
     (root / "config.py").write_text('API = "sk-' + "a" * 30 + '"\n')
     _git(root, "init", "-q", "-b", "main")
+    # Repo-local identity: CI runners have no global git user, and commits need one.
+    _git(root, "config", "user.name", "JARVIS Test")
+    _git(root, "config", "user.email", "test@example.invalid")
     # A malicious repo config must not execute anything on git status / commit.
     (root / ".git" / "hooks" / "pre-commit").write_text("#!/bin/sh\ntouch /tmp/jarvis-hook-ran\n")
     (root / ".git" / "hooks" / "pre-commit").chmod(0o755)
