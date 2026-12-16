@@ -29,6 +29,11 @@ const IntelSecurityPage = lazy(() => import("../features/intel/SecurityPage"));
 const IntelSourcesPage = lazy(() => import("../features/intel/SourcesPage"));
 const IntelTopicsPage = lazy(() => import("../features/intel/TopicsPage"));
 const IntelBookmarksPage = lazy(() => import("../features/intel/BookmarksPage"));
+const WorkspacesPage = lazy(() => import("../features/developer/WorkspacesPage"));
+const WorkspacePage = lazy(() => import("../features/developer/WorkspacePage"));
+const DockerPage = lazy(() => import("../features/developer/DockerPage"));
+const AdaptersPage = lazy(() => import("../features/developer/AdaptersPage"));
+const McpPage = lazy(() => import("../features/developer/McpPage"));
 const SettingsPage = lazy(() => import("../features/settings/SettingsPage"));
 
 // Hash routing works under Tauri's custom protocol without server rewrites.
@@ -62,7 +67,12 @@ export const router = createHashRouter([
       { path: "/intelligence/sources", element: <IntelSourcesPage /> },
       { path: "/intelligence/topics", element: <IntelTopicsPage /> },
       { path: "/intelligence/bookmarks", element: <IntelBookmarksPage /> },
+      { path: "/developer", element: <WorkspacesPage /> },
+      { path: "/developer/workspaces/:workspaceId/:tab?", element: <WorkspacePage /> },
+      { path: "/developer/docker", element: <DockerPage /> },
+      { path: "/developer/adapters", element: <AdaptersPage /> },
       { path: "/settings", element: <SettingsPage /> },
+      { path: "/settings/plugins", element: <McpPage /> },
       { path: "*", element: <RouteError notFound /> },
     ],
   },

@@ -6,3 +6,4 @@ export { Input, Textarea } from "./fields";
 export { Spinner, Skeleton, StatePanel } from "./states";
 export { Tabs } from "./tabs";
 export { ConfirmButton } from "./confirm-button";
+export { ConfirmDialog } from "./confirm-dialog";

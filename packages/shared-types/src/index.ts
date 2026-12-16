@@ -475,6 +475,155 @@ export interface BriefingRecord {
   created_at: string;
 }
 
+// ---------------------------------------------------------------- developer workspaces
+
+export interface DevWorkspace {
+  id: string;
+  name: string;
+  root_path: string;
+  primary_language: string | null;
+  git_remote_url: string | null;
+  is_approved: boolean;
+  last_scanned_at: string | null;
+  created_at: string;
+}
+
+export interface DevDependency {
+  ecosystem: "npm" | "PyPI" | "crates.io" | string;
+  name: string;
+  spec: string;
+  dev: boolean;
+}
+
+export interface RepoScan {
+  file_count: number;
+  truncated: boolean;
+  languages: { language: string; bytes: number; percent: number }[];
+  tree_sample: string[];
+  /** relative path → top-level symbols */
+  symbols: Record<string, string[]>;
+  dependencies: DevDependency[];
+}
+
+export interface VulnerabilityReport {
+  checked: number;
+  vulnerable: { name: string; version: string; advisories: string[] }[];
+}
+
+export type DevRunner = "pytest" | "vitest" | "cargo" | "ruff" | "eslint";
+export type DevBuildTarget = "npm_build" | "cargo_build";
+
+/** POST /tools/execute success envelope. */
+export interface ToolExecution<T> {
+  tool: string;
+  correlation_id: string;
+  risk_tier: RiskTier;
+  outcome: string;
+  untrusted: boolean;
+  result: T;
+}
+
+export interface FileRead {
+  path: string;
+  /** Untrusted repository content, wrapped in <untrusted_content> by the tool layer. */
+  content: string;
+  truncated: boolean;
+}
+
+export type GitReadOperation = "status" | "diff" | "diff_staged" | "log" | "branches";
+
+export interface GitRead {
+  operation: GitReadOperation;
+  output: string;
+  truncated: boolean;
+  ok: boolean;
+}
+
+export interface GitCommitResult {
+  committed: boolean;
+  output: string;
+  pushed?: boolean;
+  push_output?: string;
+}
+
+export interface RunResult {
+  template: DevRunner | DevBuildTarget;
+  exit_code: number;
+  ok: boolean;
+  duration_ms: number;
+  summary: Record<string, number>;
+  errors: string[];
+  output_tail: string;
+}
+
+export interface SecretScanResult {
+  /** File and line only — secret values are never returned. */
+  findings: { path: string; line: number; kinds: string[] }[];
+  count: number;
+}
+
+export interface SqliteExplore {
+  objects: { name: string; type: "table" | "view"; sql: string | null }[];
+  columns?: string[];
+  rows?: unknown[][];
+}
+
+export interface HttpTestResult {
+  status: number;
+  headers: Record<string, string>;
+  body: string;
+  elapsed_ms: number;
+}
+
+/** One `docker ps --format '{{json .}}'` row (Docker CLI field names). */
+export interface DockerContainer {
+  ID: string;
+  Names: string;
+  Image: string;
+  State: string;
+  Status: string;
+  Ports: string;
+  [field: string]: unknown;
+}
+
+export interface DockerLogs {
+  container: string;
+  logs: string;
+  ok: boolean;
+}
+
+export interface DockerActionResult {
+  container?: string;
+  action?: string;
+  ok: boolean;
+  output: string;
+}
+
+export interface DevAdapter {
+  adapter_key: string;
+  display_name: string;
+  integration_mode: "cli" | "fallback_only";
+  is_detected: boolean;
+  executable_path: string | null;
+  capabilities: { version: string | null; open_path: boolean };
+}
+
+export interface McpServer {
+  id: string;
+  name: string;
+  transport: "stdio" | "sse" | "streamable_http";
+  command_or_url: string;
+  args: string[];
+  is_enabled: boolean;
+  last_status: string;
+  updated_at: string;
+  connected: boolean;
+  /** Registered tool names (mcp.<server>.<tool>). */
+  tools: string[];
+  /** Trusted servers' tools run at MEDIUM risk instead of HIGH. */
+  trusted: boolean;
+}
+
 /** WebSocket frames (docs/07-api/WEBSOCKET-SPECIFICATION.md). */
 export interface EventFrame<P = Record<string, unknown>> {
   type: "event";

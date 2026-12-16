@@ -1,4 +1,8 @@
 import {
+  Blocks,
+  Container,
+  FolderGit2,
+  Wrench,
   Bookmark,
   CalendarDays,
   FileSearch,
@@ -98,6 +102,15 @@ export const NAV: NavItem[] = [
   },
   { to: "/intelligence/topics", label: "Topics", icon: Tags, screen: "SCR-069", section: "Intelligence" },
   { to: "/intelligence/sources", label: "Sources", icon: Rss, screen: "SCR-068", section: "Intelligence" },
+  { to: "/developer", label: "Workspaces", icon: FolderGit2, screen: "SCR-044", section: "Developer" },
+  { to: "/developer/docker", label: "Docker", icon: Container, screen: "SCR-049", section: "Developer" },
+  {
+    to: "/developer/adapters",
+    label: "Tool Adapters",
+    icon: Wrench,
+    screen: "SCR-052",
+    section: "Developer",
+  },
   { to: "/memory", label: "Memories", icon: Brain, screen: "SCR-059", section: "Memory" },
   {
     to: "/memory/knowledge",
@@ -124,4 +137,5 @@ export const NAV: NavItem[] = [
     section: "Security",
   },
   { to: "/settings", label: "Settings", icon: Settings, screen: "SCR-082", section: "Settings" },
+  { to: "/settings/plugins", label: "MCP Servers", icon: Blocks, screen: "SCR-084", section: "Settings" },
 ];

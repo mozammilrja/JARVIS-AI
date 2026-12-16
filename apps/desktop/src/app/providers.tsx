@@ -46,6 +46,7 @@ function EventBridge() {
       if (e.topic.startsWith("productivity.focus."))
         void queryClient.invalidateQueries({ queryKey: keys.focus });
       if (e.topic.startsWith("intel.")) void queryClient.invalidateQueries({ queryKey: ["intel"] });
+      if (e.topic.startsWith("mcp.")) void queryClient.invalidateQueries({ queryKey: keys.mcpServers });
       if (e.topic === "system.alert.triggered") void queryClient.invalidateQueries({ queryKey: keys.alerts });
     });
     void eventSocket.connect();

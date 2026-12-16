@@ -38,4 +38,11 @@ export const keys = {
   intelSources: ["intel", "sources"] as const,
   intelItems: (params: string) => ["intel", "items", params] as const,
   briefings: ["intel", "briefings"] as const,
+  devWorkspaces: ["developer", "workspaces"] as const,
+  devScan: (id: string) => ["developer", "scan", id] as const,
+  devRunners: (id: string) => ["developer", "runners", id] as const,
+  dockerContainers: ["developer", "docker"] as const,
+  dockerLogs: (c: string) => ["developer", "docker", "logs", c] as const,
+  adapters: ["developer", "adapters"] as const,
+  mcpServers: ["mcp", "servers"] as const,
 };
