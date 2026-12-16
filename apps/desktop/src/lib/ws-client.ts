@@ -4,7 +4,21 @@ import { getSession } from "./session";
 type Listener = (event: EventFrame) => void;
 export type WsStatus = "connecting" | "open" | "closed";
 
-const TOPICS = ["chat.*", "approval.*", "system.*", "security.*", "tool.*"];
+const TOPICS = [
+  "chat.*",
+  "approval.*",
+  "system.*",
+  "security.*",
+  "tool.*",
+  "voice.*",
+  "memory.*",
+  "knowledge.*",
+  "productivity.*",
+  "mcp.*",
+  "intel.*",
+  "workflow.*",
+  "plugin.*",
+];
 
 /** Reconnecting multiplexed event socket (WEBSOCKET-SPECIFICATION.md §3: 250 ms → 5 s backoff). */
 class EventSocket {
@@ -13,10 +27,12 @@ class EventSocket {
   private statusListeners = new Set<(s: WsStatus) => void>();
   private backoff = 250;
   private stopped = false;
+  private generation = 0;
   status: WsStatus = "closed";
 
   async connect(): Promise<void> {
     this.stopped = false;
+    const generation = ++this.generation;
     this.setStatus("connecting");
     let session;
     try {
@@ -25,6 +41,7 @@ class EventSocket {
       this.setStatus("closed");
       return;
     }
+    if (generation !== this.generation) return;
     const ws = new WebSocket(`${session.wsUrl}/ws/v1/events`);
     this.ws = ws;
     ws.onopen = () => {
@@ -43,10 +60,13 @@ class EventSocket {
       }
     };
     ws.onclose = () => {
+      if (generation !== this.generation) return;
       this.ws = null;
       this.setStatus("closed");
       if (!this.stopped) {
-        setTimeout(() => void this.connect(), this.backoff);
+        setTimeout(() => {
+          if (generation === this.generation) void this.connect();
+        }, this.backoff);
         this.backoff = Math.min(this.backoff * 2, 5000);
       }
     };
@@ -54,6 +74,8 @@ class EventSocket {
 
   disconnect(): void {
     this.stopped = true;
+    this.generation++;
+    this.setStatus("closed");
     this.ws?.close();
   }
 

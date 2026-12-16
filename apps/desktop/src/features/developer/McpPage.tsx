@@ -10,6 +10,7 @@ import {
   Input,
   StatePanel,
   Textarea,
+  Tabs,
 } from "@jarvis/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { McpServer } from "@jarvis/shared-types";
@@ -19,6 +20,7 @@ import { api } from "../../lib/api-client";
 import { keys } from "../../lib/query";
 import { Page } from "../../app/shell/Page";
 import { QueryState } from "../../app/shell/QueryState";
+import { Plugins } from "./Plugins";
 import { ActionFeedback } from "./shared";
 
 const NAME_RE = /^[A-Za-z][A-Za-z0-9 _.-]{0,47}$/;
@@ -242,16 +244,37 @@ function ServerCard({ s }: { s: McpServer }) {
 }
 
 export default function McpPage() {
+  const [tab, setTab] = useState<"mcp" | "plugins">("mcp");
+  return (
+    <Page title="Plugins & MCP servers" subtitle="SCR-084 · Review permissions before enabling local tools">
+      <Tabs
+        label="Integrations"
+        tabs={[
+          { id: "mcp", label: "MCP servers" },
+          { id: "plugins", label: "Plugins" },
+        ]}
+        value={tab}
+        onChange={setTab}
+        controls="integrations"
+      />
+      <div role="tabpanel" id="integrations" className="flex flex-col gap-4">
+        {tab === "plugins" ? <Plugins /> : <Servers />}
+      </div>
+    </Page>
+  );
+}
+
+function Servers() {
   const servers = useQuery({
     queryKey: keys.mcpServers,
     queryFn: () => api<{ servers: McpServer[] }>("/mcp/servers"),
   });
   return (
-    <Page title="MCP servers" subtitle="SCR-084 · Model Context Protocol servers that add tools to JARVIS">
+    <>
       <QueryState query={servers} rows={3}>
         {(d) =>
           d.servers.length === 0 ? (
-            <StatePanel icon={<Blocks />} title="No plugins or MCP servers configured" />
+            <StatePanel icon={<Blocks />} title="No MCP servers configured" />
           ) : (
             <div className="flex flex-col gap-3">
               {d.servers.map((s) => (
@@ -269,6 +292,6 @@ export default function McpPage() {
           <AddServerForm />
         </CardContent>
       </Card>
-    </Page>
+    </>
   );
 }

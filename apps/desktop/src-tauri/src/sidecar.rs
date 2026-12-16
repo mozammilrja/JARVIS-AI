@@ -67,7 +67,9 @@ pub fn generate_token() -> Result<String, ShellError> {
 /// Resolution order:
 /// 1. `JARVIS_BACKEND_PYTHON` — a Python interpreter with `jarvis-backend` installed.
 /// 2. Debug builds: the monorepo virtualenv at `<repo>/.venv/bin/python`.
-/// 3. A bundled `jarvis-backend` executable next to the shell binary.
+/// 3. The onedir bundle below the same prefix as the installed desktop,
+///    including when mounted or extracted from an AppImage.
+/// 4. A standalone `jarvis-backend` executable next to the shell binary.
 pub fn resolve_backend() -> Result<BackendCommand, ShellError> {
     let module_args = || vec!["-m".to_owned(), "jarvis.main".to_owned()];
     if let Some(py) = std::env::var_os("JARVIS_BACKEND_PYTHON") {
@@ -92,16 +94,20 @@ pub fn resolve_backend() -> Result<BackendCommand, ShellError> {
         }
     }
     let exe = std::env::current_exe().map_err(|e| ShellError::BackendNotFound(e.to_string()))?;
-    let bundled = exe
+    let bin = exe
         .parent()
-        .map(|d| d.join("jarvis-backend"))
         .ok_or_else(|| ShellError::BackendNotFound("no executable directory".to_owned()))?;
-    if bundled.is_file() {
-        return Ok(BackendCommand {
-            program: bundled,
-            args: Vec::new(),
-            dev: false,
-        });
+    for program in [
+        bin.join("../lib/jarvis-ai/sidecar/jarvis-backend"),
+        bin.join("jarvis-backend"),
+    ] {
+        if program.is_file() {
+            return Ok(BackendCommand {
+                program,
+                args: Vec::new(),
+                dev: false,
+            });
+        }
     }
     Err(ShellError::BackendNotFound(
         "set JARVIS_BACKEND_PYTHON or install the jarvis-backend sidecar".to_owned(),
@@ -152,8 +158,14 @@ pub fn start_once(cmd: &BackendCommand, token: &str) -> Result<(Child, u16), She
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit());
+    command
+        .env_remove("NOTIFY_SOCKET")
+        .env_remove("WATCHDOG_USEC")
+        .env_remove("WATCHDOG_PID");
     if cmd.dev {
         command.env("JARVIS_DEV", "1");
+    } else {
+        command.env_remove("JARVIS_DEV");
     }
     let mut child = command
         .spawn()
@@ -281,8 +293,61 @@ impl Supervisor {
     where
         F: Fn(&'static str) + Send + 'static,
     {
+        #[cfg(target_os = "linux")]
+        if let Some(path) = std::env::var_os("NOTIFY_SOCKET") {
+            let sup = Arc::clone(self);
+            thread::spawn(move || sup.notify_systemd(&path));
+        }
         let sup = Arc::clone(self);
         thread::spawn(move || sup.supervise(&cmd, &notify));
+    }
+
+    /// Only report health while the supervised backend answers authenticated requests.
+    #[cfg(target_os = "linux")]
+    fn notify_systemd(&self, path: &std::ffi::OsStr) {
+        use std::os::linux::net::SocketAddrExt;
+        use std::os::unix::{
+            ffi::OsStrExt,
+            net::{SocketAddr, UnixDatagram},
+        };
+
+        let address = match path.as_bytes().strip_prefix(b"@") {
+            Some(name) => SocketAddr::from_abstract_name(name),
+            None => SocketAddr::from_pathname(path),
+        };
+        let (Ok(socket), Ok(address)) = (UnixDatagram::unbound(), address) else {
+            return;
+        };
+        let mut ready = false;
+        loop {
+            let session = match self.wait_session(Duration::from_secs(5)) {
+                Ok(session) => session,
+                Err(ShellError::ReadyTimeout) if !self.lock().shutting_down => continue,
+                Err(_) => return,
+            };
+            if http_status(
+                session.port,
+                "/api/v1/ready",
+                &session.token,
+                Duration::from_secs(2),
+            ) == Some(200)
+            {
+                let message = if ready { "WATCHDOG=1" } else { "READY=1" };
+                if socket.send_to_addr(message.as_bytes(), &address).is_ok() {
+                    ready = true;
+                }
+            }
+            let (guard, _) = self
+                .cv
+                .wait_timeout_while(self.lock(), Duration::from_secs(20), |g| {
+                    matches!(g.phase, Phase::Ready(_)) && !g.shutting_down
+                })
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if guard.shutting_down {
+                let _ = socket.send_to_addr(b"STOPPING=1", &address);
+                return;
+            }
+        }
     }
 
     fn supervise(&self, cmd: &BackendCommand, notify: &dyn Fn(&'static str)) {
@@ -508,6 +573,26 @@ srv.serve_forever()
             Err(e) => panic!("no session: {e}"),
         };
         assert_eq!(session.token.len(), 43);
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::linux::net::SocketAddrExt;
+            use std::os::unix::net::{SocketAddr, UnixDatagram};
+
+            let name = format!("jarvis-test-{}", std::process::id());
+            let address =
+                SocketAddr::from_abstract_name(name.as_bytes()).unwrap_or_else(|e| panic!("{e}"));
+            let socket = UnixDatagram::bind_addr(&address).unwrap_or_else(|e| panic!("{e}"));
+            assert!(socket
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .is_ok());
+            let watcher = Arc::clone(&sup);
+            thread::spawn(move || {
+                watcher.notify_systemd(std::ffi::OsStr::new(&format!("@{name}")))
+            });
+            let mut buf = [0u8; 64];
+            let n = socket.recv(&mut buf).unwrap_or_default();
+            assert_eq!(&buf[..n], b"READY=1");
+        }
         assert_eq!(
             http_status(
                 session.port,

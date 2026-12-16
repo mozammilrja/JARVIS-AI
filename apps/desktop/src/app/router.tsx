@@ -4,6 +4,9 @@ import { Layout } from "./shell/Layout";
 import { RouteError } from "./shell/RouteError";
 
 // Lazy route modules keep the initial bundle to shell + active view (PERF-007).
+const Setup = lazy(() => import("../features/onboarding/Setup"));
+const VisionPage = lazy(() => import("../features/vision/VisionPage"));
+const VoicePage = lazy(() => import("../features/voice/VoicePage"));
 const CommandCenter = lazy(() => import("../features/dashboard/CommandCenter"));
 const ChatPage = lazy(() => import("../features/chat/ChatPage"));
 const UsagePage = lazy(() => import("../features/chat/UsagePage"));
@@ -29,6 +32,13 @@ const IntelSecurityPage = lazy(() => import("../features/intel/SecurityPage"));
 const IntelSourcesPage = lazy(() => import("../features/intel/SourcesPage"));
 const IntelTopicsPage = lazy(() => import("../features/intel/TopicsPage"));
 const IntelBookmarksPage = lazy(() => import("../features/intel/BookmarksPage"));
+const AutomationPage = lazy(() => import("../features/automation/AutomationPage"));
+const BuilderPage = lazy(() => import("../features/automation/BuilderPage"));
+const GeneratePage = lazy(() => import("../features/automation/GeneratePage"));
+const SchedulesPage = lazy(() => import("../features/automation/SchedulesPage"));
+const RunsPage = lazy(() => import("../features/automation/RunsPage"));
+const RecoveryPage = lazy(() => import("../features/automation/RecoveryPage"));
+const VersionsPage = lazy(() => import("../features/automation/VersionsPage"));
 const WorkspacesPage = lazy(() => import("../features/developer/WorkspacesPage"));
 const WorkspacePage = lazy(() => import("../features/developer/WorkspacePage"));
 const DockerPage = lazy(() => import("../features/developer/DockerPage"));
@@ -43,6 +53,9 @@ export const router = createHashRouter([
     errorElement: <RouteError />,
     children: [
       { path: "/", element: <CommandCenter /> },
+      { path: "/onboarding/:step?", element: <Setup /> },
+      { path: "/voice/:tab?", element: <VoicePage /> },
+      { path: "/vision/:tab?", element: <VisionPage /> },
       { path: "/dashboard/briefing", element: <BriefingPage /> },
       { path: "/chat/usage", element: <UsagePage /> },
       { path: "/chat/:conversationId?", element: <ChatPage /> },
@@ -67,6 +80,13 @@ export const router = createHashRouter([
       { path: "/intelligence/sources", element: <IntelSourcesPage /> },
       { path: "/intelligence/topics", element: <IntelTopicsPage /> },
       { path: "/intelligence/bookmarks", element: <IntelBookmarksPage /> },
+      { path: "/automation", element: <AutomationPage /> },
+      { path: "/automation/builder/:workflowId?", element: <BuilderPage /> },
+      { path: "/automation/create-nl", element: <GeneratePage /> },
+      { path: "/automation/triggers", element: <SchedulesPage /> },
+      { path: "/automation/runs", element: <RunsPage /> },
+      { path: "/automation/recovery/:runId", element: <RecoveryPage /> },
+      { path: "/automation/versions/:workflowId", element: <VersionsPage /> },
       { path: "/developer", element: <WorkspacesPage /> },
       { path: "/developer/workspaces/:workspaceId/:tab?", element: <WorkspacePage /> },
       { path: "/developer/docker", element: <DockerPage /> },

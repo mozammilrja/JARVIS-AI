@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "PluginTool": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "risk_tier": {
+          "default": "high",
+          "enum": [
+            "medium",
+            "high"
+          ],
+          "title": "Risk Tier",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PluginTool",
+      "type": "object"
+    },
+    "Runtime": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Args",
+          "type": "array"
+        },
+        "command": {
+          "enum": [
+            "python3",
+            "node"
+          ],
+          "title": "Command",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "args"
+      ],
+      "title": "Runtime",
+      "type": "object"
+    },
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "ed25519",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "public_key": {
+          "maxLength": 100,
+          "title": "Public Key",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 200,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "public_key",
+        "value"
+      ],
+      "title": "Signature",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Description",
+      "type": "string"
+    },
+    "files": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "minProperties": 1,
+      "title": "Files",
+      "type": "object"
+    },
+    "key": {
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+){1,5}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "min_jarvis_version": {
+      "default": "0.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Min Jarvis Version",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "permissions": {
+      "default": [],
+      "items": {
+        "enum": [
+          "network",
+          "fs.read"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Permissions",
+      "type": "array"
+    },
+    "publisher": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Publisher",
+      "type": "string"
+    },
+    "runtime": {
+      "$ref": "#/$defs/Runtime"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "signature": {
+      "$ref": "#/$defs/Signature"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/PluginTool"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Tools",
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "key",
+    "name",
+    "version",
+    "publisher",
+    "runtime",
+    "tools",
+    "files",
+    "signature"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

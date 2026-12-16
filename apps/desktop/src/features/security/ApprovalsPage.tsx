@@ -14,7 +14,7 @@ interface DecisionResult {
   execution: { outcome?: string; result?: unknown; error?: { code: string; message: string } } | null;
 }
 
-function ApprovalCard({ a }: { a: Approval }) {
+export function ApprovalCard({ a }: { a: Approval }) {
   const qc = useQueryClient();
   const [result, setResult] = useState<DecisionResult | null>(null);
   const [err, setErr] = useState<string | null>(null);

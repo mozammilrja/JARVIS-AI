@@ -1,7 +1,8 @@
+import { control } from "../../features/voice/control";
 import { Button } from "@jarvis/ui";
 import type { EmergencyStopStatus } from "@jarvis/shared-types";
 import { OctagonX } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../../lib/api-client";
 import { eventSocket } from "../../lib/ws-client";
 import { useLive } from "../../stores/live";
@@ -12,7 +13,7 @@ export function EmergencyStopButton() {
   const setEstop = useLive((s) => s.setEstop);
   const [busy, setBusy] = useState(false);
 
-  async function engage() {
+  const engage=useCallback(async () => {
     setBusy(true);
     try {
       if (!eventSocket.send({ type: "security.emergency_stop" })) {
@@ -26,7 +27,30 @@ export function EmergencyStopButton() {
     } finally {
       setBusy(false);
     }
-  }
+  }, [setEstop]);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key === "Escape" && !e.repeat) {
+        e.preventDefault();
+        void engage();
+      }
+    };
+    window.addEventListener("keydown", down);
+    const off =
+      "__TAURI_INTERNALS__" in window
+        ? import("@tauri-apps/api/event").then(({ listen }) =>
+            Promise.all([
+              listen("shell://stop", () => void engage()),
+              listen("shell://mute", () => void control("mute")),
+            ]),
+          )
+        : undefined;
+    return () => {
+      window.removeEventListener("keydown", down);
+      void off?.then((list) => list.forEach((fn) => fn()));
+    };
+  }, [engage]);
 
   if (estop?.engaged) {
     return (

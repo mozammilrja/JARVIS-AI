@@ -8,7 +8,7 @@ import { keys } from "../../lib/query";
 import { Page } from "../../app/shell/Page";
 import { QueryState } from "../../app/shell/QueryState";
 
-function FolderRoots() {
+export function FolderRoots() {
   const qc = useQueryClient();
   const [draft, setDraft] = useState("");
   const [err, setErr] = useState<string | null>(null);

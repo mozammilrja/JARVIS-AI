@@ -21,6 +21,7 @@ async function resolve(): Promise<BackendSession> {
     const s = await invoke<{ port: number; token: string }>("backend_session");
     return { baseUrl: `http://127.0.0.1:${s.port}`, wsUrl: `ws://127.0.0.1:${s.port}`, token: s.token };
   }
+  if (import.meta.env.PROD) throw new Error("Launch JARVIS from the desktop shell.");
   const port = import.meta.env.VITE_JARVIS_PORT as string | undefined;
   const token = import.meta.env.VITE_JARVIS_TOKEN as string | undefined;
   if (!port || !token) {

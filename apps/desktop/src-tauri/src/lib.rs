@@ -1,6 +1,6 @@
 //! JARVIS desktop shell: window + backend sidecar supervision. All privileged work
-//! lives in the backend behind the ToolRegistry; the shell exposes exactly one IPC
-//! command (`backend_session`) and no shell/fs/process plugins.
+//! lives in the backend behind the ToolRegistry. No shell/fs/process plugins.
+mod controls;
 
 mod error;
 mod sidecar;
@@ -18,8 +18,12 @@ const SESSION_WAIT: Duration = Duration::from_secs(60);
 /// Returns `{port, token}` once the backend is ready. Delivered in memory only.
 #[tauri::command]
 async fn backend_session(
+    window: tauri::WebviewWindow,
     state: tauri::State<'_, Arc<Supervisor>>,
 ) -> Result<BackendSession, ShellError> {
+    if window.label() != "main" {
+        return Err(ShellError::HandshakeInvalid("untrusted window".into()));
+    }
     let sup = Arc::clone(state.inner());
     tauri::async_runtime::spawn_blocking(move || sup.wait_session(SESSION_WAIT))
         .await
@@ -38,7 +42,14 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         .manage(Arc::clone(&supervisor))
-        .invoke_handler(tauri::generate_handler![backend_session])
+        .manage(controls::Mic::default())
+        .invoke_handler(tauri::generate_handler![
+            backend_session,
+            controls::keyring_probe,
+            controls::show_orb,
+            controls::microphone_indicator,
+            controls::mic_active
+        ])
         .setup(move |app| {
             match sidecar::resolve_backend() {
                 Ok(cmd) => {
@@ -56,6 +67,11 @@ pub fn run() {
             }
             if let Some(win) = app.get_webview_window("main") {
                 let _ = win.set_title("JARVIS");
+                if controls::tray(app.handle()).is_ok()
+                    && std::env::args().any(|arg| arg == "--start-hidden")
+                {
+                    let _ = win.hide();
+                }
             }
             Ok(())
         })

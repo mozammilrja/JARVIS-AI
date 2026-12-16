@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "key": "example.count",
+  "name": "Word counter",
+  "publisher": "Local SDK example",
+  "version": "1.0.0",
+  "min_jarvis_version": "0.1.0",
+  "description": "Counts whitespace-separated words in text.",
+  "permissions": [],
+  "tools": [{ "name": "count_words", "risk_tier": "medium" }]
+}

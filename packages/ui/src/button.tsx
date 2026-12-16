@@ -11,7 +11,7 @@ export const buttonVariants = cva(
         primary: "bg-cyan text-canvas hover:bg-cyan-active",
         secondary: "border border-line bg-elevated text-fg hover:border-cyan/60",
         ghost: "text-muted hover:bg-elevated hover:text-fg",
-        danger: "bg-danger text-white hover:bg-danger/90",
+        danger: "bg-red-700 text-white hover:bg-red-800",
         outline: "border border-line text-fg hover:bg-elevated",
       },
       size: { sm: "h-8 px-3", md: "h-9 px-4", lg: "h-11 px-5 text-base", icon: "size-9" },

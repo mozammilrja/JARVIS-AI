@@ -3,8 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "npm@10.9.7",
-  "engines": { "node": ">=20" },
-  "workspaces": ["apps/desktop", "packages/*"],
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/desktop",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "bash scripts/start-dev.sh",
     "build": "turbo run build",
@@ -18,9 +23,12 @@
     "benchmark": "bash scripts/benchmark.sh",
     "check": "python3 scripts/validate-docs.py && python3 scripts/validate-implementation.py && npm run lint && npm run typecheck && npm run test",
     "package": "bash scripts/package-ubuntu.sh",
-    "format": "prettier --write \"apps/desktop/src/**/*.{ts,tsx,css}\" \"packages/*/src/**/*.{ts,tsx}\""
+    "format": "prettier --write \"apps/desktop/src/**/*.{ts,tsx,css}\" \"packages/*/src/**/*.{ts,tsx}\"",
+    "test:desktop": "node tests/e2e/desktop.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.15",
     "typescript": "~5.9.3"

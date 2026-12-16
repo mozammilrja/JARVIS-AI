@@ -1,9 +1,10 @@
+import { Indicator } from "../../features/voice/Indicator";
 import { Badge, cn } from "@jarvis/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { Approval } from "@jarvis/shared-types";
 import { Command } from "lucide-react";
 import { Suspense } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { api } from "../../lib/api-client";
 import { keys } from "../../lib/query";
 import { useLive } from "../../stores/live";
@@ -20,6 +21,11 @@ function StatusPill() {
 }
 
 export function Layout() {
+  const location = useLocation();
+  const settings = useQuery({
+    queryKey: keys.settings,
+    queryFn: () => api<Record<string, unknown>>("/settings"),
+  });
   const sections = [...new Set(NAV.map((n) => n.section))];
   const pending = useQuery({
     queryKey: keys.approvals("pending"),
@@ -38,6 +44,7 @@ export function Layout() {
           />
           <span className="font-mono text-sm font-semibold tracking-[0.3em]">JARVIS</span>
           <StatusPill />
+          <Indicator />
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden items-center gap-1 font-mono text-xs text-muted md:flex">
@@ -74,7 +81,11 @@ export function Layout() {
       </nav>
       <main className="overflow-y-auto">
         <Suspense fallback={<RouteFallback />}>
-          <Outlet />
+          {location.pathname === "/" && settings.data && !settings.data["ui.onboarding_complete"] ? (
+            <Navigate to="/onboarding/welcome" replace />
+          ) : (
+            <Outlet />
+          )}
         </Suspense>
       </main>
       <CommandPalette />

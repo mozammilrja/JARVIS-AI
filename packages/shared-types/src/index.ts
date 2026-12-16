@@ -164,6 +164,7 @@ export interface ToolDescriptor {
 }
 
 export interface ModelInfo {
+  is_local: boolean;
   name: string;
   provider_id: string;
   size_bytes: number | null;
@@ -640,9 +641,4 @@ export type ServerFrame =
   | { type: "subscribed"; topics: string[] }
   | { type: "ping" };
 
-export type ClientFrame =
-  | { type: "auth"; token: string; client_window?: string }
-  | { type: "subscribe"; topics: string[] }
-  | { type: "chat.cancel"; conversation_id: string }
-  | { type: "security.emergency_stop" }
-  | { type: "pong" };
+export type { ClientFrame, components, paths } from "./contracts";
