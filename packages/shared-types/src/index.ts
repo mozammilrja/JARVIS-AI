@@ -215,6 +215,100 @@ export interface UsageRow {
   cost_usd: number;
 }
 
+export type MemoryType = "working" | "episodic" | "semantic" | "procedural";
+export type MemoryStatus = "active" | "proposed";
+export type MatchSource = "fts" | "vector";
+
+export interface Memory {
+  id: string;
+  memory_type: MemoryType;
+  content: string;
+  summary: string | null;
+  source_conversation_id: string | null;
+  workspace_id: string | null;
+  confidence: number;
+  /** 1–10 */
+  importance: number;
+  is_pinned: boolean;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+  status: MemoryStatus;
+}
+
+export interface MemoryCreate {
+  content: string;
+  memory_type?: MemoryType;
+  summary?: string | null;
+  importance?: number;
+  is_pinned?: boolean;
+  expires_at?: string | null;
+}
+
+export interface MemoryPatch {
+  content?: string;
+  summary?: string;
+  importance?: number;
+  is_pinned?: boolean;
+  memory_type?: MemoryType;
+  expires_at?: string;
+  /** "active" accepts a proposal. */
+  status?: "active";
+}
+
+export interface MemorySearchResult extends Memory {
+  score: number;
+  matched_by: MatchSource[];
+}
+
+export interface MemoryBackup {
+  path: string;
+  sha256: string;
+  created_at: string;
+}
+
+export type IndexJobStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+
+export interface IndexJob {
+  id: string;
+  root: string;
+  workspace_id: string | null;
+  status: IndexJobStatus;
+  scanned: number;
+  indexed: number;
+  skipped: number;
+  removed: number;
+  failed: number;
+  errors: string[];
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface KnowledgeDocument {
+  id: string;
+  title: string;
+  source_path: string;
+  doc_type: string;
+  workspace_id: string | null;
+  sha256: string;
+  chunk_count: number;
+  last_indexed_at: string;
+}
+
+export interface KnowledgeSearchResult {
+  chunk_id: string;
+  chunk_index: number;
+  /** Untrusted indexed text — render as plain text only (SEC-007). */
+  content: string;
+  document_id: string;
+  title: string;
+  source_path: string;
+  doc_type: string;
+  score: number;
+  matched_by: MatchSource[];
+  citation: string;
+}
+
 /** WebSocket frames (docs/07-api/WEBSOCKET-SPECIFICATION.md). */
 export interface EventFrame<P = Record<string, unknown>> {
   type: "event";

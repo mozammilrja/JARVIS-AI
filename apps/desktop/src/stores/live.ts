@@ -19,9 +19,11 @@ interface LiveState {
   setEstop: (s: EmergencyStopStatus) => void;
   handle: (e: EventFrame) => void;
   dismissToast: (id: string) => void;
+  pushToast: (t: { title: string; body?: string; tone: "info" | "warn" | "danger" }) => void;
 }
 
 const HISTORY = 90;
+let toastSeq = 0;
 
 export const useLive = create<LiveState>((set) => ({
   wsStatus: "closed",
@@ -33,6 +35,7 @@ export const useLive = create<LiveState>((set) => ({
   setWsStatus: (wsStatus) => set({ wsStatus }),
   setEstop: (estop) => set({ estop }),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  pushToast: (t) => set((s) => ({ toasts: [...s.toasts, { ...t, id: `local-${++toastSeq}` }] })),
   handle: (e) =>
     set((s) => {
       const p = e.payload as Record<string, unknown>;

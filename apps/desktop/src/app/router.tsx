@@ -15,6 +15,8 @@ const ApprovalsPage = lazy(() => import("../features/security/ApprovalsPage"));
 const AuditPage = lazy(() => import("../features/security/AuditPage"));
 const SandboxPage = lazy(() => import("../features/security/SandboxPage"));
 const EmergencyStopPage = lazy(() => import("../features/security/EmergencyStopPage"));
+const MemoryPage = lazy(() => import("../features/memory/MemoryPage"));
+const KnowledgePage = lazy(() => import("../features/memory/KnowledgePage"));
 const SettingsPage = lazy(() => import("../features/settings/SettingsPage"));
 
 // Hash routing works under Tauri's custom protocol without server rewrites.
@@ -34,6 +36,8 @@ export const router = createHashRouter([
       { path: "/security/audit", element: <AuditPage /> },
       { path: "/security/sandbox", element: <SandboxPage /> },
       { path: "/security/emergency-stop", element: <EmergencyStopPage /> },
+      { path: "/memory", element: <MemoryPage /> },
+      { path: "/memory/knowledge", element: <KnowledgePage /> },
       { path: "/settings", element: <SettingsPage /> },
       { path: "*", element: <RouteError notFound /> },
     ],

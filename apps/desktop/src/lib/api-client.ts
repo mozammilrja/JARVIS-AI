@@ -13,7 +13,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+async function request(path: string, init: RequestInit & { json?: unknown }): Promise<Response> {
   const session = await getSession();
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${session.token}`);
@@ -34,10 +34,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
       details: {},
     });
   }
-  if (res.status === 204) return undefined as T;
-  const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = data as Partial<ApiError>;
+    const err = (await res.json().catch(() => ({}))) as Partial<ApiError>;
     throw new ApiRequestError(res.status, {
       code: err.code ?? `HTTP_${res.status}`,
       message: err.message ?? res.statusText,
@@ -46,5 +44,17 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
       details: err.details ?? {},
     });
   }
-  return data as T;
+  return res;
+}
+
+export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const res = await request(path, init);
+  if (res.status === 204) return undefined as T;
+  return (await res.json().catch(() => ({}))) as T;
+}
+
+/** Same auth/error handling as `api`, but returns the raw response body (exports, downloads). */
+export async function apiText(path: string, init: RequestInit & { json?: unknown } = {}): Promise<string> {
+  const res = await request(path, init);
+  return res.text();
 }

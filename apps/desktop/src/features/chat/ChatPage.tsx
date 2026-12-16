@@ -1,7 +1,17 @@
 import { Badge, Button, cn, Input, Spinner, StatePanel, Textarea } from "@jarvis/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Conversation, ConversationDetail, SendMessageResponse } from "@jarvis/shared-types";
-import { Bot, MessageSquarePlus, Pin, Search, Send, Square, Trash2 } from "lucide-react";
+import type { Conversation, ConversationDetail, Memory, SendMessageResponse } from "@jarvis/shared-types";
+import {
+  BookmarkPlus,
+  Bot,
+  Lightbulb,
+  MessageSquarePlus,
+  Pin,
+  Search,
+  Send,
+  Square,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { api, ApiRequestError } from "../../lib/api-client";
@@ -162,6 +172,69 @@ function Composer({ conversationId, generating }: { conversationId: string; gene
   );
 }
 
+/** Memory actions for the open conversation (MEMORY-002, MEMORY-010). */
+function MemoryActions({ conversationId, disabled }: { conversationId: string; disabled: boolean }) {
+  const qc = useQueryClient();
+  const toast = useLive((s) => s.pushToast);
+  const fail = (title: string) => (e: unknown) =>
+    toast({
+      title,
+      body: e instanceof ApiRequestError ? `${e.code}: ${e.message}` : String(e),
+      tone: "danger",
+    });
+  const extract = useMutation({
+    mutationFn: () =>
+      api<{ proposals: Memory[] }>(`/conversations/${conversationId}/memory/extract`, { method: "POST" }),
+    onSuccess: (r) => {
+      void qc.invalidateQueries({ queryKey: ["memories"] });
+      toast(
+        r.proposals.length
+          ? {
+              title: `${r.proposals.length} memory proposal${r.proposals.length === 1 ? "" : "s"}`,
+              body: "Review them in Memory → Proposals.",
+              tone: "info",
+            }
+          : {
+              title: "No new memories found",
+              body: "Nothing in this conversation looked worth keeping.",
+              tone: "info",
+            },
+      );
+    },
+    onError: fail("Could not suggest memories"),
+  });
+  const summarize = useMutation({
+    mutationFn: () => api<Memory>(`/conversations/${conversationId}/memory/summarize`, { method: "POST" }),
+    onSuccess: (m) => {
+      void qc.invalidateQueries({ queryKey: ["memories"] });
+      toast({ title: "Summary saved to episodic memory", body: m.summary ?? m.content, tone: "info" });
+    },
+    onError: fail("Could not save summary"),
+  });
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => extract.mutate()}
+        disabled={disabled || extract.isPending}
+        title="Propose facts from this conversation for you to review"
+      >
+        {extract.isPending ? <Spinner /> : <Lightbulb />} Suggest memories
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => summarize.mutate()}
+        disabled={disabled || summarize.isPending}
+        title="Store a summary of this conversation as an episodic memory"
+      >
+        {summarize.isPending ? <Spinner /> : <BookmarkPlus />} Save summary
+      </Button>
+    </>
+  );
+}
+
 function Thread({ id }: { id: string }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -203,6 +276,7 @@ function Thread({ id }: { id: string }) {
             <div className="flex items-center gap-3 border-b border-line px-5 py-3">
               <h1 className="flex-1 truncate text-sm font-semibold">{c.title}</h1>
               <Badge tone="cyan">{c.personality_preset}</Badge>
+              <MemoryActions conversationId={id} disabled={visible.length === 0 || generating} />
               <Button
                 size="icon"
                 variant="ghost"

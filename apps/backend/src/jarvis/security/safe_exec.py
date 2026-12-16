@@ -33,6 +33,7 @@ ALLOWED_EXECUTABLES: frozenset[str] = frozenset(
         "systemctl",
         "xdg-open",
         "gdbus",
+        "gsettings",
         # developer tools (Phase 7) — read-only or approval-gated subcommands only
         "git",
         "docker",

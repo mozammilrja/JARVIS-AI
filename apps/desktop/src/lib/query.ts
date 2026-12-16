@@ -28,4 +28,7 @@ export const keys = {
   usage: ["usage"] as const,
   settings: ["settings"] as const,
   roots: ["fs-roots"] as const,
+  memories: (type: string, status: string) => ["memories", type, status] as const,
+  knowledgeDocs: ["knowledge", "documents"] as const,
+  knowledgeJob: (id: string) => ["knowledge", "job", id] as const,
 };

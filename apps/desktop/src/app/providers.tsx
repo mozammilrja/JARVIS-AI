@@ -4,7 +4,7 @@ import { api } from "../lib/api-client";
 import { keys, queryClient } from "../lib/query";
 import { eventSocket } from "../lib/ws-client";
 import { useLive } from "../stores/live";
-import type { EmergencyStopStatus } from "@jarvis/shared-types";
+import type { EmergencyStopStatus, IndexJob } from "@jarvis/shared-types";
 
 /** Bridges WebSocket events into Zustand (streams/telemetry) and TanStack Query invalidation. */
 function EventBridge() {
@@ -33,6 +33,13 @@ function EventBridge() {
       if (e.topic.startsWith("approval.") || e.topic.startsWith("security.")) {
         void queryClient.invalidateQueries({ queryKey: ["approvals"] });
         void queryClient.invalidateQueries({ queryKey: keys.audit });
+      }
+      if (e.topic === "memory.updated") void queryClient.invalidateQueries({ queryKey: ["memories"] });
+      if (e.topic.startsWith("knowledge.index.")) {
+        const job = e.payload as unknown as IndexJob;
+        if (job.id) queryClient.setQueryData(keys.knowledgeJob(job.id), job);
+        if (e.topic === "knowledge.index.completed")
+          void queryClient.invalidateQueries({ queryKey: keys.knowledgeDocs });
       }
       if (e.topic === "system.alert.triggered") void queryClient.invalidateQueries({ queryKey: keys.alerts });
     });

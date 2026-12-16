@@ -202,45 +202,82 @@ class KnowledgeService:
         doc_type = DOC_TYPES[path.suffix.lower()]
         text = await asyncio.to_thread(read_document, path, doc_type)
         chunks = [c for c in chunk_text(text) if not find_sensitive(c)]
-        vectors: list[list[float]] | None = []
+        vectors = await self._embed_chunks(chunks)
+        doc_id = existing["id"] if existing else new_id()
+
+        await self.db.atomic(
+            lambda conn: self._write_doc(
+                conn, doc_id, existing is not None, path.name, str(path), doc_type, workspace_id, sha, chunks, vectors
+            )
+        )
+        return True
+
+    async def _embed_chunks(self, chunks: list[str]) -> list[list[float]] | None:
+        """Batched embeddings; None if the embedder is unavailable (FTS-only fallback)."""
+        vectors: list[list[float]] = []
         for i in range(0, len(chunks), EMBED_BATCH):
             batch = await self.embedder.embed(chunks[i : i + EMBED_BATCH])
             if batch is None:
-                vectors = None
-                break
-            assert vectors is not None
+                return None
             vectors.extend(batch)
+        return vectors
+
+    async def index_text(self, source_path: str, title: str, text: str, doc_type: str) -> str:
+        """Index in-app content (notes, intel items) under a virtual ``scheme://id`` path."""
+        sha = hashlib.sha256(text.encode()).hexdigest()
+        existing = await self.db.fetchone(
+            "SELECT id, sha256 FROM knowledge_documents WHERE source_path = ?", (source_path,)
+        )
+        if existing and existing["sha256"] == sha:
+            return str(existing["id"])
+        chunks = [c for c in chunk_text(text) if not find_sensitive(c)]
+        vectors = await self._embed_chunks(chunks)
         doc_id = existing["id"] if existing else new_id()
+        await self.db.atomic(
+            lambda conn: self._write_doc(
+                conn, doc_id, existing is not None, title, source_path, doc_type, None, sha, chunks, vectors
+            )
+        )
+        return str(doc_id)
 
-        def tx(conn: sqlite3.Connection) -> None:
-            if existing:
-                self._delete_chunks(conn, doc_id)
+    def _write_doc(
+        self,
+        conn: sqlite3.Connection,
+        doc_id: str,
+        exists: bool,
+        title: str,
+        source_path: str,
+        doc_type: str,
+        workspace_id: str | None,
+        sha: str,
+        chunks: list[str],
+        vectors: list[list[float]] | None,
+    ) -> None:
+        if exists:
+            self._delete_chunks(conn, doc_id)
+            conn.execute(
+                "UPDATE knowledge_documents SET title = ?, sha256 = ?, chunk_count = ?, last_indexed_at = ?,"
+                " workspace_id = ? WHERE id = ?",
+                (title, sha, len(chunks), now_iso(), workspace_id, doc_id),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO knowledge_documents(id, title, source_path, doc_type, workspace_id, sha256,"
+                " chunk_count, last_indexed_at) VALUES (?,?,?,?,?,?,?,?)",
+                (doc_id, title, source_path, doc_type, workspace_id, sha, len(chunks), now_iso()),
+            )
+        for idx, content in enumerate(chunks):
+            cid = new_id()
+            conn.execute(
+                "INSERT INTO document_chunks(id, document_id, chunk_index, content, token_count, metadata_json)"
+                " VALUES (?,?,?,?,?,?)",
+                (cid, doc_id, idx, content, max(1, len(content) // 4), "{}"),
+            )
+            if vectors and self.db.vec_available:
                 conn.execute(
-                    "UPDATE knowledge_documents SET sha256 = ?, chunk_count = ?, last_indexed_at = ?, workspace_id = ?"
-                    " WHERE id = ?",
-                    (sha, len(chunks), now_iso(), workspace_id, doc_id),
+                    "INSERT INTO document_chunk_embeddings(chunk_id, embedding) VALUES (?, ?)",
+                    (cid, serialize_vec(vectors[idx])),
                 )
-            else:
-                conn.execute(
-                    "INSERT INTO knowledge_documents(id, title, source_path, doc_type, workspace_id, sha256,"
-                    " chunk_count, last_indexed_at) VALUES (?,?,?,?,?,?,?,?)",
-                    (doc_id, path.name, str(path), doc_type, workspace_id, sha, len(chunks), now_iso()),
-                )
-            for idx, content in enumerate(chunks):
-                cid = new_id()
-                conn.execute(
-                    "INSERT INTO document_chunks(id, document_id, chunk_index, content, token_count, metadata_json)"
-                    " VALUES (?,?,?,?,?,?)",
-                    (cid, doc_id, idx, content, max(1, len(content) // 4), "{}"),
-                )
-                if vectors and self.db.vec_available:
-                    conn.execute(
-                        "INSERT INTO document_chunk_embeddings(chunk_id, embedding) VALUES (?, ?)",
-                        (cid, serialize_vec(vectors[idx])),
-                    )
-
-        await self.db.atomic(tx)
-        return True
 
     def _delete_chunks(self, conn: sqlite3.Connection, doc_id: str) -> None:
         if self.db.vec_available:

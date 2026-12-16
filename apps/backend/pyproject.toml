@@ -13,6 +13,7 @@ dependencies = [
   "secretstorage>=3.3",
   "numpy>=1.26",
   "pypdf>=5.0",
+  "defusedxml>=0.7",
 ]
 
 [project.optional-dependencies]
