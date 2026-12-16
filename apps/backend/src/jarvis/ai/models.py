@@ -12,7 +12,7 @@ from typing import Any
 
 import psutil
 
-from jarvis.ai.providers.base import LLMProvider
+from jarvis.ai.providers.base import LLMProvider, ModelInfo
 from jarvis.db.database import Database
 from jarvis.errors import ProviderOffline
 from jarvis.util import now_iso
@@ -48,8 +48,10 @@ class ModelService:
     async def keep_alive(self) -> str:
         return str(await self.get_setting("ai.keep_alive", "5m"))
 
-    async def recommend(self) -> dict[str, Any]:
-        installed = {m.name for m in await self.provider.list_models()}
+    async def recommend(self, models: list[ModelInfo] | None = None) -> dict[str, Any]:
+        installed = {
+            m.name for m in (models if models is not None else await self.provider.list_models()) if m.is_local
+        }
         health = await self.provider.health()
         ram_mb = psutil.virtual_memory().available / 1048576
         vram_mb = await self.get_setting("hardware.vram_mb", None)

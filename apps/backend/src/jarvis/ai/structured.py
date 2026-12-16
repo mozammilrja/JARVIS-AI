@@ -59,3 +59,19 @@ async def complete_json[M: BaseModel](
                 },
             ]
     raise ValidationFailed("The model did not return valid structured output.", details={"error": last_error})
+
+
+def parse_tool_call(call: object) -> tuple[str, dict[str, Any]]:
+    """Parse a model function envelope before registry lookup. Invalid arguments never become defaults."""
+    fn = call.get("function") if isinstance(call, dict) else None
+    if not isinstance(fn, dict) or not isinstance(fn.get("name"), str) or not fn["name"].strip():
+        raise ValidationFailed("A tool call requires a function name.")
+    args = fn.get("arguments", {})
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except (ValueError, RecursionError) as exc:
+            raise ValidationFailed("Tool arguments contain invalid JSON.") from exc
+    if not isinstance(args, dict):
+        raise ValidationFailed("Tool arguments must be an object.")
+    return fn["name"], args

@@ -46,7 +46,7 @@ class ApprovalEngine:
             "correlation_id": correlation_id,
             "tool_name": tool_name,
             "risk_tier": risk_tier,
-            "action_summary": summary,
+            "action_summary": redact(summary),
             "args_redacted_json": redact(json.dumps(args, ensure_ascii=False, default=str)),
             "status": "pending",
             "requested_at": now.isoformat(timespec="milliseconds"),
@@ -69,10 +69,14 @@ class ApprovalEngine:
         if row["status"] != "pending":
             raise ValidationFailed(f"Approval is already {row['status']}.", details={"status": row["status"]})
         status = "approved" if approve else "rejected"
-        await self.db.execute(
-            "UPDATE approval_requests SET status=?, decision_note=?, resolved_at=? WHERE id=? AND status='pending'",
-            (status, note, now_iso(), approval_id),
+        now = now_iso()
+        changed = await self.db.execute(
+            "UPDATE approval_requests SET status=?, decision_note=?, resolved_at=? "
+            "WHERE id=? AND status='pending' AND expires_at>?",
+            (status, note, now, approval_id, now),
         )
+        if changed != 1:
+            raise ValidationFailed("Approval already resolved or expired.")
         row.update(status=status, decision_note=note)
         public = self._public(row)
         self.bus.publish("approval.resolved", public, row["correlation_id"])

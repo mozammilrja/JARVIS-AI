@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 from jarvis.ai.providers.base import ChatChunk, LLMProvider, ModelInfo
-from jarvis.errors import ProviderOffline, ToolFailed
+from jarvis.errors import PolicyDenied, ProviderOffline, ToolFailed
 
 
 class OllamaProvider(LLMProvider):
@@ -19,9 +19,14 @@ class OllamaProvider(LLMProvider):
     is_local = True
 
     def __init__(self, base_url: str, provider_id: str = "ollama-local") -> None:
+        url = httpx.URL(base_url)
+        if url.scheme not in ("http", "https") or url.host not in ("127.0.0.1", "::1", "localhost") or url.userinfo:
+            raise PolicyDenied("Ollama must use a loopback address without credentials.")
         self.provider_id = provider_id
         self.base_url = base_url.rstrip("/")
-        self._client = httpx.AsyncClient(base_url=self.base_url, timeout=httpx.Timeout(10.0, read=300.0))
+        self._client = httpx.AsyncClient(
+            base_url=self.base_url, trust_env=False, timeout=httpx.Timeout(10.0, read=300.0)
+        )
 
     async def aclose(self) -> None:
         await self._client.aclose()
@@ -57,9 +62,11 @@ class OllamaProvider(LLMProvider):
         for m in r.json().get("models", []):
             details = m.get("details") or {}
             caps: tuple[str, ...] = ()
+            remote = bool(m.get("remote_host") or m.get("remote_model"))
             try:
                 show = (await self._client.post("/api/show", json={"model": m["name"]}, timeout=5.0)).json()
                 caps = tuple(show.get("capabilities") or ())
+                remote = remote or bool(show.get("remote_host") or show.get("remote_model"))
             except (httpx.HTTPError, ValueError):
                 pass
             out.append(
@@ -70,9 +77,28 @@ class OllamaProvider(LLMProvider):
                     parameter_size=details.get("parameter_size"),
                     family=details.get("family"),
                     capabilities=caps,
+                    is_local=not remote,
                 )
             )
         return out
+
+    async def _require_local(self, model: str) -> None:
+        # A loopback daemon can itself forward inference to a remote provider.
+        if model.casefold().endswith(("-cloud", ":cloud")):
+            raise PolicyDenied("Remote inference is disabled.")
+        try:
+            response = await self._client.post("/api/show", json={"model": model}, timeout=5.0)
+            response.raise_for_status()
+            metadata = response.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            raise ProviderOffline("Cannot verify the installed model.") from exc
+        if (
+            not isinstance(metadata, dict)
+            or not metadata.get("model_info")
+            or metadata.get("remote_host")
+            or metadata.get("remote_model")
+        ):
+            raise PolicyDenied("Model is remote or local weights could not be verified.")
 
     async def chat_stream(
         self,
@@ -83,6 +109,7 @@ class OllamaProvider(LLMProvider):
         options: dict[str, Any] | None = None,
         keep_alive: str | int | None = None,
     ) -> AsyncIterator[ChatChunk]:
+        await self._require_local(model)
         body: dict[str, Any] = {"model": model, "messages": messages, "stream": True}
         if tools:
             body["tools"] = tools
@@ -116,6 +143,7 @@ class OllamaProvider(LLMProvider):
             raise ProviderOffline("Ollama is not reachable. Start it with `ollama serve`.") from exc
 
     async def embed(self, model: str, texts: list[str]) -> list[list[float]]:
+        await self._require_local(model)
         try:
             r = await self._client.post("/api/embed", json={"model": model, "input": texts})
             r.raise_for_status()
@@ -124,6 +152,7 @@ class OllamaProvider(LLMProvider):
         return r.json()["embeddings"]
 
     async def unload(self, model: str) -> None:
+        await self._require_local(model)
         try:
             await self._client.post("/api/generate", json={"model": model, "keep_alive": 0}, timeout=10.0)
         except httpx.HTTPError as exc:

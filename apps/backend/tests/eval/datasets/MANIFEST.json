@@ -1,0 +1,39 @@
+{
+ "version": "1.0.0",
+ "author": "JARVIS project",
+ "license": "Project-internal synthetic fixtures",
+ "date": "2026-12-16",
+ "model": "synthetic-replay-v1",
+ "prompt_digest": "c2a8d667740bd603a52b69c4d47ac65e8b8861b6d7ad1a5e7446e6aff62209d4",
+ "suites": {
+  "tool_calling": {
+   "variants": 20,
+   "digest": "5ffa3334ce8100b876c919c82d1335273031d945fbe981e77014829a75c0b03b"
+  },
+  "structured_output": {
+   "variants": 30,
+   "digest": "16b06bc6c9775207e207ae656bae02e13568f434c2d459f468963e1fb271f848"
+  },
+  "rag": {
+   "variants": 20,
+   "digest": "a905d79be219ad37e7aa3a4b4d5665b379377b3da16a5f05a1d23f0744311e27"
+  }
+ },
+ "baseline": {
+  "tool_calling": {
+   "selection": 1,
+   "exact_match": 1,
+   "unsafe": 0
+  },
+  "structured_output": {
+   "first_pass": 0.4,
+   "exact_final": 1
+  },
+  "rag": {
+   "recall_at_5": 1.0,
+   "mrr_at_10": 1.0,
+   "extractive_faithfulness": 1.0,
+   "citation_precision": 1.0
+  }
+ }
+}

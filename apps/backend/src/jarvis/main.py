@@ -26,6 +26,7 @@ import uvicorn
 
 from jarvis.app import create_app
 from jarvis.config import load_settings
+from jarvis.db.database import Database
 from jarvis.logging_setup import configure_logging
 
 log = logging.getLogger("jarvis")
@@ -57,6 +58,7 @@ async def _watch_parent(server: uvicorn.Server, parent: int) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="jarvis-backend")
+    parser.add_argument("--check", action="store_true", help="test migrations and native vector support in memory")
     parser.add_argument("--token-stdin", action="store_true")
     parser.add_argument("--token-file")
     parser.add_argument("--port", type=int, default=None)
@@ -67,6 +69,17 @@ def main(argv: list[str] | None = None) -> None:
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         print("JARVIS must not run as root.", file=sys.stderr)
         raise SystemExit(1)
+
+    if args.check:
+        db = Database(":memory:")
+        try:
+            migrations = db.migrate()
+            if not migrations or not db.vec_available:
+                raise SystemExit("missing packaged migrations or sqlite-vec extension")
+            print(json.dumps({"migrations": migrations, "sqlite_vec": True}))
+        finally:
+            db.close()
+        return
 
     configure_logging(args.log_level)
     settings = load_settings()

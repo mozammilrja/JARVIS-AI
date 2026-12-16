@@ -1,0 +1,5 @@
+{"case_id":"plain","language":"en","prompt":"We closed issue {n}.","expected":"Closed issue {n}.","response":["{\"summary\":\"Closed issue {n}.\"}"]}
+{"case_id":"fenced","language":"hi","prompt":"यात्रा {n} शुरू हुई।","expected":"यात्रा {n} शुरू हुई।","response":["```json\n{\"summary\":\"यात्रा {n} शुरू हुई।\"}\n```"]}
+{"case_id":"truncated","language":"en","prompt":"Draft {n} approved.","expected":"Draft {n} approved.","response":["{\"summary\":","{\"summary\":\"Draft {n} approved.\"}"]}
+{"case_id":"wrongtype","language":"hinglish","prompt":"Build {n} pass hua.","expected":"Build {n} passed.","response":["{\"summary\":{n}}","{\"summary\":\"Build {n} passed.\"}"]}
+{"case_id":"invalid","language":"en","prompt":"Meeting {n} ended.","expected":"Meeting {n} ended.","response":["Not JSON.","{}","{\"summary\":\"Meeting {n} ended.\"}"]}

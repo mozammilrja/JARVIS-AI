@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
-import json
 import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -53,6 +53,8 @@ from jarvis.security.keyring import KeyringStore
 from jarvis.security.path_guard import PathGuard
 from jarvis.system.monitor import SystemMonitor
 from jarvis.util import new_id, now_iso
+from jarvis.vision.service import purge, register_vision, retention
+from jarvis.voice.service import VoiceService
 
 log = logging.getLogger(__name__)
 METRICS_RETENTION_DAYS = 30
@@ -74,6 +76,7 @@ class Services:
     provider: LLMProvider
     models: ModelService
     chat: ChatService
+    voice: VoiceService
     keyring: KeyringStore
     memory: MemoryService
     knowledge: KnowledgeService
@@ -103,6 +106,7 @@ def build_services(
     monitor = SystemMonitor(db, bus, settings.metrics_interval_s, settings.metrics_persist_every)
     registry = ToolRegistry()
     register_core_tools(registry)
+    register_vision(registry)
     register_memory_tools(registry)
     register_productivity_tools(registry)
     register_developer_tools(registry)
@@ -188,6 +192,7 @@ def build_services(
         provider=provider,
         models=models,
         chat=chat,
+        voice=VoiceService(settings.data_dir / "models", chat, audit),
         keyring=KeyringStore(),
         memory=memory,
         knowledge=knowledge,
@@ -238,6 +243,8 @@ def create_app(
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await load_persisted_state(svc)
+        await svc.voice.restore()
+        await purge(svc)
         if start_background:
             await svc.monitor.start()
             await svc.productivity.start()
@@ -253,10 +260,16 @@ def create_app(
             details={"version": __version__},
         )
         svc.ready = True
+        cleaner = asyncio.create_task(retention(svc)) if start_background else None
         try:
             yield
         finally:
             svc.ready = False
+            if cleaner:
+                cleaner.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await cleaner
+            await svc.voice.close()
             await svc.workflows.stop()
             await svc.estop.cancel_inflight()
             await svc.monitor.stop()
@@ -293,7 +306,7 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
-        errors = json.loads(json.dumps(exc.errors(), default=str))
+        errors = [{k: err[k] for k in ("loc", "type") if k in err} for err in exc.errors()]
         return JSONResponse(
             status_code=422,
             content={
@@ -317,10 +330,26 @@ def create_app(
         security,
         system,
         tools,
+        vision,
+        voice,
         ws,
     )
 
-    for module in (system, chat, ai, desktop, security, tools, memory, productivity, intel, developer, automation):
+    for module in (
+        voice,
+        vision,
+        system,
+        chat,
+        ai,
+        desktop,
+        security,
+        tools,
+        memory,
+        productivity,
+        intel,
+        developer,
+        automation,
+    ):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(ws.router)
 

@@ -14,13 +14,15 @@ import json
 import logging
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
 from jarvis.ai.prompts import build_system_prompt, wrap_untrusted
 from jarvis.ai.providers.base import LLMProvider
+from jarvis.ai.structured import parse_tool_call
 from jarvis.ai.tools.executor import ToolExecutor
 from jarvis.ai.tools.registry import ToolRegistry
 from jarvis.db.database import Database
-from jarvis.errors import ApprovalRequired, JarvisError, NotFound, ValidationFailed
+from jarvis.errors import ApprovalRequired, JarvisError, NotFound, PolicyDenied, ValidationFailed
 from jarvis.events.bus import EventBus
 from jarvis.security.emergency_stop import EmergencyStop
 from jarvis.util import new_id, now_iso
@@ -128,7 +130,13 @@ class ChatService:
             raise NotFound("Conversation not found.")
 
     # ---------- generation ----------
-    async def send_message(self, cid: str, content: str, model: str | None = None) -> dict[str, Any]:
+    async def send_message(
+        self, cid: str, content: str, model: str | None = None, *, voice: bool = False
+    ) -> dict[str, Any]:
+        if voice:
+            host = urlsplit(getattr(self.provider, "base_url", "http://127.0.0.1")).hostname
+            if not self.provider.is_local or host not in ("127.0.0.1", "::1", "localhost"):
+                raise PolicyDenied("Voice requires a loopback chat provider.")
         self.estop.guard()
         if not content.strip():
             raise ValidationFailed("Message is empty.")
@@ -142,7 +150,7 @@ class ChatService:
         if conv["title"] == "New conversation":
             await self.db.execute("UPDATE conversations SET title = ? WHERE id = ?", (_auto_title(content), cid))
         assistant_id = new_id()
-        task = asyncio.create_task(self._generate(conv, assistant_id, model_name), name=f"chat:{cid}")
+        task = asyncio.create_task(self._generate(conv, assistant_id, model_name, voice=voice), name=f"chat:{cid}")
         self._active[cid] = task
         self.estop.track(task)
         task.add_done_callback(lambda _t: self._active.pop(cid, None))
@@ -199,14 +207,16 @@ class ChatService:
             picked.pop(0)
         return picked
 
-    async def _generate(self, conv: dict[str, Any], assistant_id: str, model: str) -> None:
+    async def _generate(self, conv: dict[str, Any], assistant_id: str, model: str, *, voice: bool = False) -> None:
         cid = conv["id"]
         self.bus.publish(
             "chat.stream.started", {"conversation_id": cid, "message_id": assistant_id, "model": model}, cid
         )
         system = build_system_prompt(conv["personality_preset"], self.registry)
         system += await self._memory_context(cid)
-        tools = [t.llm_schema() for t in self.registry.all()]
+        if voice:
+            system += "\nVoice answer in one or two short sentences. No actions, approvals, or code."
+        tools = [t.llm_schema() for t in self.registry.all() if t.name != "vision.run_ocr"]
         text_parts: list[str] = []
         prompt_tokens = completion_tokens = 0
         started = time.perf_counter()
@@ -220,7 +230,7 @@ class ChatService:
                 async for chunk in self.provider.chat_stream(
                     model,
                     messages,
-                    tools=tools if round_no < MAX_TOOL_ROUNDS else None,
+                    tools=tools if not voice and round_no < MAX_TOOL_ROUNDS else None,
                     keep_alive=await self.models.keep_alive(),
                 ):
                     if chunk.delta:
@@ -235,7 +245,7 @@ class ChatService:
                         prompt_tokens += chunk.prompt_tokens
                         completion_tokens += chunk.completion_tokens
                 text_parts.extend(round_text)
-                if not tool_calls:
+                if voice or not tool_calls:
                     break
                 await self._insert_message(
                     cid, "assistant", "".join(round_text), tool_calls=tool_calls, model_used=model
@@ -297,14 +307,7 @@ class ChatService:
         """Execute model tool calls. Returns True when the loop must halt (approval pending)."""
         halted = False
         for call in calls:
-            fn = call.get("function") or {}
-            name = fn.get("name", "")
-            args = fn.get("arguments") or {}
-            if isinstance(args, str):
-                try:
-                    args = json.loads(args)
-                except json.JSONDecodeError:
-                    args = {"__invalid_json__": args}
+            name, args = parse_tool_call(call)
             self.bus.publish(
                 "chat.tool.started",
                 {"conversation_id": cid, "message_id": assistant_id, "tool": name, "args": args},

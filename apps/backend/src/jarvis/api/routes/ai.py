@@ -36,10 +36,11 @@ async def providers(request: Request) -> dict[str, Any]:
 @router.get("/ai/models")
 async def models(request: Request) -> dict[str, Any]:
     svc = svc_of(request)
-    listed = [asdict(m) for m in await svc.provider.list_models()]
+    installed = await svc.provider.list_models()
+    listed = [asdict(m) for m in installed if m.is_local]
     return {
         "models": listed,
-        "recommendation": await svc.models.recommend(),
+        "recommendation": await svc.models.recommend(installed),
         "default_chat_model": await svc.models.get_setting("ai.default_chat_model"),
     }
 

@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import stat
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Literal
@@ -175,7 +176,38 @@ class Verification:
         }
 
 
+def read_member(root: Path, rel: str, limit: int) -> bytes:
+    """Pin each path component and reject links, special files and growth during verification."""
+    if not _safe_rel(rel):
+        raise PolicyDenied("Invalid plugin member.")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(root, flags)
+    try:
+        parts = PurePosixPath(rel).parts
+        for name in parts[:-1]:
+            child = os.open(name, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        with os.fdopen(os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd), "rb") as stream:
+            st = os.fstat(stream.fileno())
+            if not stat.S_ISREG(st.st_mode) or st.st_size > limit:
+                raise PolicyDenied("Invalid plugin file.")
+            data = stream.read(limit + 1)
+            if len(data) > limit:
+                raise PolicyDenied("Plugin file exceeds limit.")
+            return data
+    finally:
+        os.close(fd)
+
+
 def verify_dir(root: Path, trusted: set[str]) -> Verification:
+    try:
+        return _verify_dir(root, trusted)
+    except (OSError, PolicyDenied, UnicodeError):
+        return Verification(errors=["Unable to read plugin safely."])
+
+
+def _verify_dir(root: Path, trusted: set[str]) -> Verification:
     """Synchronous; call through ``asyncio.to_thread``."""
     v = Verification()
     mpath = root / MANIFEST
@@ -187,7 +219,7 @@ def verify_dir(root: Path, trusted: set[str]) -> Verification:
     if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_MANIFEST_BYTES:
         v.errors.append("manifest must be a regular file under 64 KB")
         return v
-    data = mpath.read_bytes()
+    data = read_member(root, MANIFEST, MAX_MANIFEST_BYTES)
     v.manifest_sha256 = hashlib.sha256(data).hexdigest()
     try:
         v.raw = json.loads(data)
@@ -240,7 +272,7 @@ def verify_dir(root: Path, trusted: set[str]) -> Verification:
         if st.st_size > MAX_FILE_BYTES or total > MAX_TOTAL_BYTES:
             v.errors.append("plugin files exceed the size limit")
             break
-        if hashlib.sha256(p.read_bytes()).hexdigest() != expected:
+        if hashlib.sha256(read_member(root, rel, MAX_FILE_BYTES)).hexdigest() != expected:
             bad.append(rel)
     if bad:
         v.errors.append(f"file hash mismatch: {bad[:10]}")
@@ -297,6 +329,7 @@ class PluginManager:
         self.path_guard = path_guard
         self.connections: dict[str, MCPConnection] = {}
         self._tools: dict[str, list[str]] = {}
+        self._install_lock = asyncio.Lock()
 
     # ---- trust
     async def trusted_publishers(self) -> list[str]:
@@ -323,6 +356,10 @@ class PluginManager:
 
     async def install(self, path: str, expected_sha256: str) -> dict[str, Any]:
         """Caller has obtained POL-13 consent for exactly this manifest hash."""
+        async with self._install_lock:
+            return await self._install(path, expected_sha256)
+
+    async def _install(self, path: str, expected_sha256: str) -> dict[str, Any]:
         v = await self.inspect(path)
         if not v.ok or v.manifest is None:
             raise PolicyDenied("Plugin failed verification.", details={"errors": v.errors})
@@ -332,27 +369,45 @@ class PluginManager:
         src = self.path_guard.resolve(path)
         dest = self.root / m.key
 
+        trusted = set(await self.trusted_publishers())
+
         def copy() -> None:
             self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
-            tmp = self.root / f".{m.key}.{new_id()}"
-            tmp.mkdir(mode=0o700)
-            for rel in [MANIFEST, *m.files]:
-                target = tmp / rel
-                target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                shutil.copyfile(src / rel, target, follow_symlinks=False)
-                target.chmod(0o600)
-            if dest.exists():
-                shutil.rmtree(dest)
-            tmp.rename(dest)
+            if self.root.is_symlink() or dest.is_symlink():
+                raise PolicyDenied("Invalid plugin installation directory.")
+            with tempfile.TemporaryDirectory(dir=self.root) as work:
+                tmp = Path(work) / "new"
+                tmp.mkdir(mode=0o700)
+                remaining = MAX_TOTAL_BYTES + MAX_MANIFEST_BYTES
+                for rel in [MANIFEST, *m.files]:
+                    target = tmp / rel
+                    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    limit = MAX_MANIFEST_BYTES if rel == MANIFEST else MAX_FILE_BYTES
+                    data = read_member(src, rel, min(limit, remaining))
+                    remaining -= len(data)
+                    with target.open("xb") as output:
+                        output.write(data)
+                    target.chmod(0o600)
+                recheck = verify_dir(tmp, trusted)
+                if not recheck.ok or recheck.manifest_sha256 != expected_sha256:
+                    raise PolicyDenied("Staged plugin failed verification.", details={"errors": recheck.errors})
+                old = Path(work) / "previous"
+                if dest.exists():
+                    dest.rename(old)
+                try:
+                    tmp.rename(dest)
+                except OSError:
+                    if old.exists():
+                        old.rename(dest)
+                    raise
 
         existing = await self.db.fetchone("SELECT * FROM plugins WHERE plugin_key = ?", (m.key,))
         if existing and existing["id"] in self.connections:
             await self.disable(existing["id"])
-        await asyncio.to_thread(copy)
-        recheck = await asyncio.to_thread(verify_dir, dest, set(await self.trusted_publishers()))
-        if not recheck.ok or recheck.manifest_sha256 != expected_sha256:
-            await asyncio.to_thread(shutil.rmtree, dest, True)
-            raise PolicyDenied("Installed copy failed verification.", details={"errors": recheck.errors})
+        try:
+            await asyncio.to_thread(copy)
+        except OSError as exc:
+            raise PolicyDenied("Plugin files changed or could not be installed safely.") from exc
         now = now_iso()
         if existing:
             pid = existing["id"]

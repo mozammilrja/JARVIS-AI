@@ -16,12 +16,27 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from jarvis.security.auth import token_matches
 from jarvis.util import new_id
+from jarvis.voice.service import Control
 
 router = APIRouter()
 
 AUTH_TIMEOUT_S = 2.0
 PING_INTERVAL_S = 15.0
-ALLOWED_TOPIC_PREFIXES = ("chat.", "voice.", "approval.", "system.", "workflow.", "security.", "tool.")
+ALLOWED_TOPIC_PREFIXES = (
+    "chat.",
+    "voice.",
+    "approval.",
+    "system.",
+    "workflow.",
+    "security.",
+    "tool.",
+    "memory.",
+    "knowledge.",
+    "productivity.",
+    "mcp.",
+    "intel.",
+    "plugin.",
+)
 
 
 @router.websocket("/ws/v1/events")
@@ -67,6 +82,13 @@ async def events(ws: WebSocket) -> None:
                 ]
                 sub.patterns = topics[:32]
                 await ws.send_json({"type": "subscribed", "topics": sub.patterns})
+            elif kind == "voice.indicator" and isinstance(msg.get("session_id"), str):
+                svc.voice.acknowledge(msg["session_id"], session_id)
+            elif kind == "voice.stop":
+                await svc.voice.control(Control(action="stop"))
+            elif kind == "voice.barge_in":
+                if not svc.estop.engaged:
+                    await svc.voice.control(Control(action="barge_in"))
             elif kind == "chat.cancel" and isinstance(msg.get("conversation_id"), str):
                 await svc.chat.cancel(msg["conversation_id"])
             elif kind == "security.emergency_stop":
@@ -89,6 +111,7 @@ async def events(ws: WebSocket) -> None:
     except (WebSocketDisconnect, json.JSONDecodeError, RuntimeError):
         pass
     finally:
+        svc.voice.disconnect(session_id)
         for t in tasks:
             t.cancel()
         for t in tasks:

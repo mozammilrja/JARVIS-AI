@@ -13,6 +13,7 @@ import hashlib
 import logging
 import re
 import sqlite3
+import tempfile
 import threading
 from collections.abc import Iterable, Sequence
 from importlib import resources
@@ -122,6 +123,8 @@ class Database:
             }
             done: list[str] = []
             migrations = _discover_migrations()
+            if applied.keys() - {v for v, _, _ in migrations}:
+                raise RuntimeError("unknown schema migration: install a compatible version or restore a backup")
             pending = [v for v, _, _ in migrations if v not in applied]
             if pending and applied and self.path != ":memory:":
                 self._snapshot_before_migration(min(pending))
@@ -155,13 +158,22 @@ class Database:
         backups = Path(self.path).parent / "backups"
         backups.mkdir(mode=0o700, exist_ok=True)
         stamp = now_iso().replace(":", "").replace("-", "").split(".")[0]
-        dest = backups / f"pre-migration-{first_pending:04d}-{stamp}.db"
+        if backups.is_symlink():
+            raise RuntimeError("refusing symlinked migration backup directory")
+        with tempfile.NamedTemporaryFile(
+            dir=backups, prefix=f"pre-migration-{first_pending:04d}-{stamp}-", suffix=".db", delete=False
+        ) as file:
+            dest = Path(file.name)
         self.backup_to(dest)
-        dest.chmod(0o600)
+        with dest.open("rb") as snapshot:
+            digest = hashlib.file_digest(snapshot, "sha256").hexdigest()
+        with dest.with_suffix(".db.sha256").open("x") as checksum:
+            checksum.write(f"{digest}  {dest.name}\n")
         log.info("pre-migration snapshot written to %s", dest)
         old = sorted(backups.glob("pre-migration-*.db"), key=lambda p: p.stat().st_mtime)
         for stale in old[:-keep]:
             stale.unlink(missing_ok=True)
+            stale.with_suffix(".db.sha256").unlink(missing_ok=True)
         return dest
 
     def backup_to(self, dest: Path) -> None:

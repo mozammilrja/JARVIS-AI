@@ -24,7 +24,7 @@ MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 def token_matches(expected: str, presented: str | None) -> bool:
-    return presented is not None and hmac.compare_digest(expected.encode(), presented.encode())
+    return isinstance(presented, str) and hmac.compare_digest(expected.encode(), presented.encode())
 
 
 class SecurityMiddleware:

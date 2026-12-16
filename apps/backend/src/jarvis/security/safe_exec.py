@@ -16,6 +16,7 @@ import contextlib
 import os
 import shutil
 import signal
+import subprocess
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -47,6 +48,7 @@ ALLOWED_EXECUTABLES: frozenset[str] = frozenset(
         "ffmpeg",
         "pw-record",
         "pw-play",
+        "pw-dump",
         "tesseract",
     }
 )
@@ -205,3 +207,61 @@ async def terminate(proc: ChildProcess, grace_s: float = 3.0) -> None:
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, signal.SIGKILL)
         await proc.wait()
+
+
+async def open_capture(argv: list[str]) -> ChildProcess:
+    """The only long-lived PCM input. Caller owns the indicator lease and must terminate on exit."""
+    resolved = validate_argv(argv, frozenset({"pw-record"}))
+    return await asyncio.create_subprocess_exec(
+        resolved,
+        *argv[1:],
+        stdin=asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+        env=scrubbed_env(),
+        start_new_session=True,
+        limit=32768,
+    )
+
+
+def filter_pcm(pcm: bytes, rate: int, denoise: bool) -> bytes:
+    """Bound mono PCM input and output by sample count. Only callable on the voice worker thread."""
+    if not 8000 <= rate <= 96000 or len(pcm) > rate * 2 * 31:
+        raise PolicyDenied("Audio rate or clip length outside limits.")
+    filters = "highpass=f=70,afftdn=nf=-25" if denoise else "highpass=f=70"
+    argv = [
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-f",
+        "s16le",
+        "-ac",
+        "1",
+        "-ar",
+        str(rate),
+        "-i",
+        "pipe:0",
+        "-af",
+        filters,
+        "-ar",
+        "16000",
+        "-f",
+        "s16le",
+        "-t",
+        "31",
+        "pipe:1",
+    ]
+    argv[0] = validate_argv(argv)
+    try:
+        return subprocess.run(
+            argv,
+            input=pcm,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=scrubbed_env(),
+            check=True,
+            timeout=5,
+        ).stdout
+    except subprocess.TimeoutExpired as exc:
+        raise ToolTimeout("Voice preprocessing timed out.") from exc

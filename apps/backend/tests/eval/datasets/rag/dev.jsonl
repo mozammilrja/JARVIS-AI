@@ -1,0 +1,10 @@
+{"case_id":"shipping","language":"en","prompt":"Which depot holds parcel{n}?","expected":"logistics{n}","source":"The depot for parcel{n} is Salem.","claim":"Salem","citation":"logistics{n}"}
+{"case_id":"database","language":"en","prompt":"Find the backup region of atlas{n}.","expected":"ops{n}","source":"The backup region for atlas{n} is Mumbai.","claim":"Mumbai","citation":"ops{n}"}
+{"case_id":"paint","language":"hi","prompt":"कमरा{n} का रंग क्या है?","expected":"paint{n}","source":"कमरा{n} का रंग नीला है।","claim":"नीला","citation":"paint{n}"}
+{"case_id":"meeting","language":"hinglish","prompt":"standup{n} kitne baje hai?","expected":"schedule{n}","source":"standup{n} roz 10:30 baje hai.","claim":"10:30","citation":"schedule{n}"}
+{"case_id":"archive","language":"en","prompt":"What is the retention policy for vault{n}?","expected":"records{n}","source":"The retention policy for vault{n} is seven years.","claim":"seven years","citation":"records{n}"}
+{"case_id":"group","language":"en","prompt":"Who owns service{n}?","expected":"roster{n}","source":"The team named Marigold owns service{n}.","claim":"Marigold","citation":"roster{n}"}
+{"case_id":"course","language":"en","prompt":"Where does class{n} meet?","expected":"course{n}","source":"Students in class{n} meet in the courtyard.","claim":"courtyard","citation":"course{n}"}
+{"case_id":"office","language":"hi","prompt":"शाखा{n} का कार्यालय कहाँ है?","expected":"map{n}","source":"शाखा{n} का कार्यालय पुणे में है।","claim":"पुणे","citation":"map{n}"}
+{"case_id":"device","language":"en","prompt":"Which sensor does rover{n} use?","expected":"spec{n}","source":"rover{n} uses a thermal sensor.","claim":"thermal","citation":"spec{n}"}
+{"case_id":"delivery","language":"en","prompt":"What is the carrier of order{n}?","expected":"billing{n}","source":"The carrier of order{n} is Ferry Mail.","claim":"Ferry Mail","citation":"billing{n}"}

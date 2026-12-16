@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 import sqlite3
 import time
@@ -29,10 +30,16 @@ def test_pre_migration_snapshot_only_when_upgrading(tmp_path, monkeypatch) -> No
     snaps = list((tmp_path / "backups").glob("pre-migration-9999-*.db"))
     assert len(snaps) == 1
     assert oct(snaps[0].stat().st_mode & 0o777) == "0o600"
+    assert (
+        snaps[0].with_suffix(".db.sha256").read_text().split()[0] == hashlib.sha256(snaps[0].read_bytes()).hexdigest()
+    )
     snap = sqlite3.connect(snaps[0])
     assert snap.execute("SELECT title FROM notes WHERE id='n1'").fetchone() == ("t",)
     assert snap.execute("SELECT name FROM sqlite_master WHERE name='zz_extra'").fetchone() is None
     snap.close()
+    monkeypatch.setattr(dbmod, "_discover_migrations", lambda: real)
+    with pytest.raises(RuntimeError, match="unknown schema migration"):
+        db.migrate()
     db.close()
 
 

@@ -17,6 +17,7 @@ SETTINGS_WRITABLE = {
     "ai.default_chat_model": str,
     "ai.keep_alive": str,
     "ui.theme": str,
+    "ui.onboarding_complete": bool,
     "ui.reduced_motion": bool,
     "hardware.vram_mb": int,
     "memory.auto_extract": bool,
