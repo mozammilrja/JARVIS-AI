@@ -41,6 +41,11 @@ function EventBridge() {
         if (e.topic === "knowledge.index.completed")
           void queryClient.invalidateQueries({ queryKey: keys.knowledgeDocs });
       }
+      if (e.topic.startsWith("productivity.task.") || e.topic === "productivity.reminder.due")
+        void queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      if (e.topic.startsWith("productivity.focus."))
+        void queryClient.invalidateQueries({ queryKey: keys.focus });
+      if (e.topic.startsWith("intel.")) void queryClient.invalidateQueries({ queryKey: ["intel"] });
       if (e.topic === "system.alert.triggered") void queryClient.invalidateQueries({ queryKey: keys.alerts });
     });
     void eventSocket.connect();

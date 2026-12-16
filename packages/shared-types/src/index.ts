@@ -309,6 +309,172 @@ export interface KnowledgeSearchResult {
   citation: string;
 }
 
+// ---------------------------------------------------------------- productivity
+
+export type TaskStatus = "todo" | "in_progress" | "done" | "snoozed";
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  /** 1 (urgent) – 4 (low) */
+  priority: number;
+  due_at: string | null;
+  remind_at: string | null;
+  reminded_at: string | null;
+  workspace_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskCreate {
+  title: string;
+  description?: string;
+  status?: TaskStatus;
+  priority?: number;
+  due_at?: string | null;
+  remind_at?: string | null;
+}
+
+export type TaskPatch = Partial<TaskCreate>;
+
+export interface Note {
+  id: string;
+  title: string;
+  markdown_body: string;
+  tags: string[];
+  is_pinned: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NoteCreate {
+  title: string;
+  markdown_body?: string;
+  tags?: string[];
+  is_pinned?: boolean;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string | null;
+  all_day: boolean;
+  location: string | null;
+  description: string;
+  source: "local" | "ics";
+  external_uid: string | null;
+}
+
+export interface CalendarEventCreate {
+  title: string;
+  starts_at: string;
+  ends_at?: string | null;
+  all_day?: boolean;
+  location?: string | null;
+  description?: string;
+}
+
+export interface IcsImportResult {
+  parsed: number;
+  inserted: number;
+  updated: number;
+}
+
+export type FocusStatus =
+  | { active: false }
+  | {
+      active: true;
+      remaining_s: number;
+      label: string;
+      minutes: number;
+      started_at: string;
+      ends_at: string;
+      mute_notifications: boolean;
+      system_dnd: boolean;
+    };
+
+export interface PersonalBriefing {
+  id: string;
+  markdown: string;
+  events: CalendarEvent[];
+  tasks: Task[];
+  overdue_count: number;
+  alerts: { title: string; severity: string }[];
+  intel: { title: string; canonical_url: string; relevance_score: number }[];
+}
+
+// ---------------------------------------------------------------- tech intelligence
+
+export type IntelSourceType = "rss" | "atom" | "github_api" | "cve_nvd";
+
+export interface IntelSource {
+  id: string;
+  name: string;
+  category: string;
+  source_type: IntelSourceType;
+  url: string;
+  poll_interval_minutes: number;
+  etag: string | null;
+  last_modified: string | null;
+  is_enabled: boolean;
+  last_fetched_at: string | null;
+}
+
+export interface IntelSourceCreate {
+  name: string;
+  category: string;
+  source_type: IntelSourceType;
+  /** https:// only */
+  url: string;
+  poll_interval_minutes?: number;
+}
+
+/** Fetched third-party content — every text field is untrusted (SEC-007): plain text only. */
+export interface IntelItem {
+  id: string;
+  source_id: string;
+  canonical_url: string;
+  title: string;
+  author: string | null;
+  summary_raw: string | null;
+  ai_summary: string | null;
+  topics: string[];
+  relevance_score: number;
+  is_bookmarked: boolean;
+  is_read: boolean;
+  published_at: string | null;
+  fetched_at: string;
+  source_name: string;
+  category: string;
+  source_type: IntelSourceType;
+}
+
+export type IntelSyncStatus = "ok" | "not_modified" | "not_due" | "deferred" | "rate_limited:429" | "error";
+
+export interface IntelSyncReport {
+  sources: Record<
+    string,
+    { status: IntelSyncStatus | string; fetched?: number; new?: number; error?: string }
+  >;
+}
+
+export interface TechBriefing {
+  id: string;
+  markdown: string;
+  items: IntelItem[];
+}
+
+export interface BriefingRecord {
+  id: string;
+  briefing_type: "tech_daily" | "personal_daily" | string;
+  title: string;
+  markdown_content: string;
+  created_at: string;
+}
+
 /** WebSocket frames (docs/07-api/WEBSOCKET-SPECIFICATION.md). */
 export interface EventFrame<P = Record<string, unknown>> {
   type: "event";

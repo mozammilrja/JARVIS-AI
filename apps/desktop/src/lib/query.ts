@@ -31,4 +31,11 @@ export const keys = {
   memories: (type: string, status: string) => ["memories", type, status] as const,
   knowledgeDocs: ["knowledge", "documents"] as const,
   knowledgeJob: (id: string) => ["knowledge", "job", id] as const,
+  tasks: (status: string) => ["tasks", status] as const,
+  notes: (q: string) => ["notes", q] as const,
+  calendar: (start: string, end: string) => ["calendar", start, end] as const,
+  focus: ["focus"] as const,
+  intelSources: ["intel", "sources"] as const,
+  intelItems: (params: string) => ["intel", "items", params] as const,
+  briefings: ["intel", "briefings"] as const,
 };

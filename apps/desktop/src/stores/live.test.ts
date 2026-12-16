@@ -57,4 +57,16 @@ describe("live store", () => {
     expect(useLive.getState().estop?.engaged).toBe(true);
     expect(useLive.getState().streams).toEqual({});
   });
+
+  it("toasts task reminders and critical CVEs", () => {
+    const { handle } = useLive.getState();
+    handle(ev("productivity.reminder.due", { task_id: "t1", title: "Renew passport" }));
+    handle(ev("intel.cve.critical", { item_id: "i1", title: "CVE-2026-0001" }));
+    handle(ev("productivity.focus.ended", { label: "Focus", completed: false }));
+    const toasts = useLive.getState().toasts;
+    expect(toasts.map((t) => [t.title, t.body, t.tone])).toEqual([
+      ["Reminder", "Renew passport", "info"],
+      ["Critical CVE published", "CVE-2026-0001", "danger"],
+    ]);
+  });
 });

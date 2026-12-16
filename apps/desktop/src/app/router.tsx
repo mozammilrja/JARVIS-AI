@@ -17,6 +17,18 @@ const SandboxPage = lazy(() => import("../features/security/SandboxPage"));
 const EmergencyStopPage = lazy(() => import("../features/security/EmergencyStopPage"));
 const MemoryPage = lazy(() => import("../features/memory/MemoryPage"));
 const KnowledgePage = lazy(() => import("../features/memory/KnowledgePage"));
+const BriefingPage = lazy(() => import("../features/dashboard/BriefingPage"));
+const CalendarPage = lazy(() => import("../features/productivity/CalendarPage"));
+const TasksPage = lazy(() => import("../features/productivity/TasksPage"));
+const NotesPage = lazy(() => import("../features/productivity/NotesPage"));
+const DocumentsPage = lazy(() => import("../features/productivity/DocumentsPage"));
+const FocusPage = lazy(() => import("../features/productivity/FocusPage"));
+const IntelFeedPage = lazy(() => import("../features/intel/FeedPage"));
+const IntelTrendingPage = lazy(() => import("../features/intel/TrendingPage"));
+const IntelSecurityPage = lazy(() => import("../features/intel/SecurityPage"));
+const IntelSourcesPage = lazy(() => import("../features/intel/SourcesPage"));
+const IntelTopicsPage = lazy(() => import("../features/intel/TopicsPage"));
+const IntelBookmarksPage = lazy(() => import("../features/intel/BookmarksPage"));
 const SettingsPage = lazy(() => import("../features/settings/SettingsPage"));
 
 // Hash routing works under Tauri's custom protocol without server rewrites.
@@ -26,6 +38,7 @@ export const router = createHashRouter([
     errorElement: <RouteError />,
     children: [
       { path: "/", element: <CommandCenter /> },
+      { path: "/dashboard/briefing", element: <BriefingPage /> },
       { path: "/chat/usage", element: <UsagePage /> },
       { path: "/chat/:conversationId?", element: <ChatPage /> },
       { path: "/system", element: <TelemetryPage /> },
@@ -38,6 +51,17 @@ export const router = createHashRouter([
       { path: "/security/emergency-stop", element: <EmergencyStopPage /> },
       { path: "/memory", element: <MemoryPage /> },
       { path: "/memory/knowledge", element: <KnowledgePage /> },
+      { path: "/productivity/calendar", element: <CalendarPage /> },
+      { path: "/productivity/tasks", element: <TasksPage /> },
+      { path: "/productivity/notes", element: <NotesPage /> },
+      { path: "/productivity/documents", element: <DocumentsPage /> },
+      { path: "/productivity/focus", element: <FocusPage /> },
+      { path: "/intelligence", element: <IntelFeedPage /> },
+      { path: "/intelligence/trending", element: <IntelTrendingPage /> },
+      { path: "/intelligence/security", element: <IntelSecurityPage /> },
+      { path: "/intelligence/sources", element: <IntelSourcesPage /> },
+      { path: "/intelligence/topics", element: <IntelTopicsPage /> },
+      { path: "/intelligence/bookmarks", element: <IntelBookmarksPage /> },
       { path: "/settings", element: <SettingsPage /> },
       { path: "*", element: <RouteError notFound /> },
     ],

@@ -8,6 +8,7 @@ import {
   Input,
   Spinner,
   StatePanel,
+  Tabs,
   Textarea,
 } from "@jarvis/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ import { formatRelative } from "../../lib/format";
 import { keys } from "../../lib/query";
 import { Page } from "../../app/shell/Page";
 import { QueryState } from "../../app/shell/QueryState";
-import { downloadText, errorText, MatchBadges, MEMORY_TYPES, Tabs, TypedConfirmDialog } from "./shared";
+import { downloadText, errorText, MatchBadges, MEMORY_TYPES, TypedConfirmDialog } from "./shared";
 
 type TypeFilter = MemoryType | "all";
 

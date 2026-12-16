@@ -1,8 +1,7 @@
-import { Badge, Button, cn, Input } from "@jarvis/ui";
+import { Badge, Button, Input } from "@jarvis/ui";
 import type { MatchSource, MemoryType } from "@jarvis/shared-types";
 import { AlertTriangle } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ApiRequestError } from "../../lib/api-client";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export const MEMORY_TYPES: { id: MemoryType; label: string; hint: string }[] = [
   { id: "working", label: "Working", hint: "short-lived context for the current task" },
@@ -32,19 +31,7 @@ export function MatchBadges({ matchedBy, score }: { matchedBy: MatchSource[]; sc
   );
 }
 
-/** Human-readable error text; SEC-014 secret refusals get a specific explanation. */
-export function errorText(e: unknown): string {
-  if (e instanceof ApiRequestError) {
-    if (e.code === "ERR_SEC_POLICY_DENIED" && e.body.details.policy === "SEC-014") {
-      const kinds = Array.isArray(e.body.details.kinds) ? e.body.details.kinds.map(String) : [];
-      return `Not saved: this looks like sensitive data${
-        kinds.length ? ` (${kinds.join(", ")})` : ""
-      }. JARVIS never stores secrets or payment data in memory (SEC-014) — keep them in the OS keyring.`;
-    }
-    return `${e.code}: ${e.message}`;
-  }
-  return String(e);
-}
+export { errorText } from "../../lib/errors";
 
 export function downloadText(filename: string, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
@@ -55,65 +42,6 @@ export function downloadText(filename: string, text: string, mime: string) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-}
-
-/** WAI-ARIA tablist with roving tabindex and arrow-key navigation. */
-export function Tabs<T extends string>({
-  label,
-  tabs,
-  value,
-  onChange,
-  controls,
-}: {
-  label: string;
-  tabs: { id: T; label: ReactNode }[];
-  value: T;
-  onChange: (v: T) => void;
-  controls: string;
-}) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    const i = tabs.findIndex((t) => t.id === value);
-    let next = -1;
-    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
-    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = tabs.length - 1;
-    if (next < 0) return;
-    e.preventDefault();
-    const t = tabs[next];
-    if (t) {
-      onChange(t.id);
-      refs.current[next]?.focus();
-    }
-  }
-  return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1" onKeyDown={onKey}>
-      {tabs.map((t, i) => {
-        const selected = t.id === value;
-        return (
-          <button
-            key={t.id}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            role="tab"
-            type="button"
-            aria-selected={selected}
-            aria-controls={controls}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(t.id)}
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-cyan",
-              selected ? "bg-cyan/10 text-cyan" : "text-muted hover:bg-elevated hover:text-fg",
-            )}
-          >
-            {t.label}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 /**

@@ -109,6 +109,34 @@ export const useLive = create<LiveState>((set) => ({
               },
             ],
           };
+        case "productivity.reminder.due":
+          return {
+            toasts: [
+              ...s.toasts,
+              { id: e.id, title: "Reminder", body: p.title as string, tone: "info" as const },
+            ],
+          };
+        case "intel.cve.critical":
+          return {
+            toasts: [
+              ...s.toasts,
+              { id: e.id, title: "Critical CVE published", body: p.title as string, tone: "danger" as const },
+            ],
+          };
+        case "productivity.focus.ended":
+          return p.completed
+            ? {
+                toasts: [
+                  ...s.toasts,
+                  {
+                    id: e.id,
+                    title: "Focus session complete",
+                    body: p.label as string,
+                    tone: "info" as const,
+                  },
+                ],
+              }
+            : {};
         case "security.emergency_stop":
         case "security.emergency_stop.cleared":
           return { estop: p as unknown as EmergencyStopStatus, streams: {} };
