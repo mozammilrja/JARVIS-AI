@@ -14,6 +14,18 @@ app="$stage/AppDir"
 prefix="$app/usr"
 tauri=apps/desktop/src-tauri
 
+# A plain `cargo build --release` leaves a shell without the embedded frontend (no custom-protocol
+# feature) that loads the dev server URL and shows "Connection refused". Only package a shell built by
+# `tauri build` that embeds every asset referenced by the current frontend build.
+shell_bin="$tauri/target/release/jarvis-desktop"
+[[ -f apps/desktop/dist/index.html ]] || die "Frontend build missing; run scripts/build-production.sh first"
+mapfile -t assets < <(grep -oE 'assets/[A-Za-z0-9._-]+\.(js|css)' apps/desktop/dist/index.html | sort -u)
+((${#assets[@]})) || die "No frontend assets referenced by apps/desktop/dist/index.html"
+for asset in "${assets[@]}"; do
+  grep -qaF "$asset" "$shell_bin" ||
+    die "$shell_bin does not embed $asset; rebuild it with scripts/build-production.sh (tauri build), not cargo build"
+done
+
 # Build once for both formats. The executable finds the frozen sidecar relative to /proc/self/exe.
 install -Dm755 "$tauri/target/release/jarvis-desktop" "$prefix/bin/jarvis-ai"
 mkdir -p "$prefix/lib/jarvis-ai"
